@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alerta temprana de dengue por departamento</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --obs: #257de0; --pron: #f47230; --banda80: rgba(244,114,48,0.28); --banda95: rgba(244,114,48,0.12);
+  --critico: #dc3c3d; --serio: #f18a59; --bien: #0aac23; --neutro: #9c9c9c;
+  --sel: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --obs: #338ced; --pron: #e76624; --banda80: rgba(231,102,36,0.34); --banda95: rgba(231,102,36,0.16);
+    --neutro: #6f6f6f; --sel: rgba(51,140,237,0.14);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1440px; margin: 0 auto; padding: 28px 24px 48px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+.sub { color: var(--ink-2); margin: 0; max-width: 78ch; }
+.num { font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
+.kpi .v { font-size: 34px; font-weight: 650; line-height: 1.1; }
+.kpi .v small { font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.kpi .l { color: var(--ink-2); font-size: 13px; margin-top: 4px; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 12px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--ink-2); padding: 5px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+label.chk { font-size: 13px; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; }
+
+.tabla-wrap { max-height: 720px; overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 6px 6px; line-height: 1.3; border-bottom: 1px solid var(--axis);
+  position: sticky; top: 0; background: var(--surface); z-index: 1; }
+td:first-child { white-space: nowrap; }
+td { padding: 7px 6px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+th.r, td.r { text-align: right; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--sel); }
+tbody tr[aria-selected="true"] { background: var(--sel); box-shadow: inset 3px 0 0 var(--obs); }
+.tipo { color: var(--ink-2); font-size: 12px; }
+.prob { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.prob .barra { position: relative; flex: none; width: 48px; height: 6px; border-radius: 3px; background: var(--grid); }
+.prob .barra i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--neutro); }
+.prob .barra i.on { background: var(--critico); }
+.prob .barra b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: .55; }
+.estado { display: inline-flex; gap: 5px; align-items: center; font-size: 12px; white-space: nowrap; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.sin { color: var(--ink-2); font-style: italic; }
+
+.det-cab { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); margin: 10px 0 2px; }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.sw-linea { width: 18px; height: 2px; }
+.sw-banda { width: 14px; height: 10px; border-radius: 2px; }
+.sw-umbral { width: 18px; border-top: 2px dashed var(--ink-2); }
+.grafico { position: relative; }
+.grafico svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12); white-space: nowrap; display: none; z-index: 2; }
+.tip b { font-weight: 600; }
+.pron4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.pron4 > div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.pron4 .h { font-size: 12px; color: var(--ink-2); }
+.pron4 .y { font-size: 20px; font-weight: 600; }
+.pron4 .i { font-size: 12px; color: var(--ink-2); }
+.bloques { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.bloque { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.bloque .t { font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+.bloque p { margin: 6px 0 0; color: var(--ink-2); font-size: 12px; }
+
+.conf { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.nota { color: var(--ink-2); font-size: 12px; margin: 10px 0 0; }
+footer { color: var(--ink-2); font-size: 12px; margin-top: 24px; max-width: 100ch; }
+footer p { margin: 4px 0; }
+@media (max-width: 980px) {
+  .layout, .conf { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+}
+@media print {
+  body { background: #fff; }
+  .filtros, .tip { display: none !important; }
+  .tabla-wrap { max-height: none; overflow: visible; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Alerta temprana de dengue por departamento</h1>
+    <p class="sub" id="subtitulo"></p>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Resumen nacional"></section>
+
+  <section class="layout">
+    <div class="card">
+      <h2>Entidades territoriales</h2>
+      <p class="sub" style="font-size:13px">Ordenadas por la probabilidad de que la próxima semana o el próximo mes superen su umbral habitual. Toca una fila para ver su detalle.</p>
+      <div class="filtros" role="group" aria-label="Filtros">
+        <div class="seg" id="f-tipo">
+          <button aria-pressed="true" data-v="todos">Todas</button>
+          <button aria-pressed="false" data-v="departamento">Departamentos</button>
+          <button aria-pressed="false" data-v="distrito">Distritos</button>
+        </div>
+        <select id="f-orden" aria-label="Ordenar por">
+          <option value="p4">Ordenar: probabilidad de alerta en 4 semanas</option>
+          <option value="p1">Ordenar: probabilidad de alerta la próxima semana</option>
+          <option value="incid4">Ordenar: incidencia pronosticada en 4 semanas</option>
+          <option value="suma4">Ordenar: casos pronosticados en 4 semanas</option>
+          <option value="nombre">Ordenar: nombre</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="f-alerta"> Solo en alerta</label>
+      </div>
+      <div class="tabla-wrap">
+        <table>
+          <thead><tr>
+            <th>Entidad</th>
+            <th class="r">Casos esta sem.</th>
+            <th class="r">Próx. 4 sem.</th>
+            <th>Alerta próx. semana</th>
+            <th>Alerta próx. 4 sem.</th>
+            <th>Control Q(T)</th>
+          </tr></thead>
+          <tbody id="filas"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="detalle" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <div class="conf">
+      <div class="card">
+        <h2>¿Qué tan bien pronostica los casos?</h2>
+        <p class="sub" style="font-size:13px" id="conf-casos-sub"></p>
+        <table style="margin-top:10px" id="t-casos"></table>
+        <p class="nota" id="conf-casos-nota"></p>
+      </div>
+      <div class="card">
+        <h2>¿Qué tan bien avisa las alertas?</h2>
+        <p class="sub" style="font-size:13px">En 2025, contra la regla simple de «si esta semana ya está por encima del umbral, la siguiente también».</p>
+        <table style="margin-top:10px" id="t-alertas"></table>
+        <p class="nota">Sensibilidad: de las semanas que de verdad pasaron el umbral, cuántas avisó. Precisión: de las alertas que dio, cuántas fueron ciertas. Inicios avisados: brotes que empezaron (semana por encima del umbral justo después de una por debajo) y que el modelo anticipó. La regla simple no puede anticipar ninguno.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Cómo se calcula.</b> El pronóstico de casos usa los casos de las semanas anteriores, la población, el clima de la NASA (temperatura, humedad y lluvia con 1 a 8 semanas de rezago), el fenómeno de El Niño (ONI) y el índice Q(T) de Arias et al. (2015). Los intervalos salen de los errores reales del modelo en 2025 y 2026. Una alerta significa que los casos superarían el percentil 90 de las últimas 52 semanas de esa misma entidad.</p>
+    <p><b>Control vectorial (Q(T)).</b> Con la temperatura de la semana anterior, el modelo predador-presa del paper da el nivel de control φ·Kx necesario para frenar la reproducción del mosquito. Si supera el control de referencia del paper (<span id="ref-ctl"></span>), el control habitual no alcanzaría. El paper solo midió entre 19 y 29,8 °C: por fuera de ese rango no se emite el semáforo.</p>
+    <p><b>Datos.</b> SIVIGILA y boletines del INS (2026 es provisional), NASA POWER, NOAA (ONI), REPS. Generado por <code>tablero/generar_tablero.py</code> a partir de las salidas de <code>modelo_departamental.py</code>.</p>
+  </footer>
+</main>
+
+<script>
+const D = /*__DATOS__*/null;
+
+const fmt = new Intl.NumberFormat('es-CO');
+const f0 = x => x == null ? '—' : fmt.format(Math.round(x));
+const pct = x => x == null ? '—' : Math.round(x * 100) + ' %';
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fechaCorta = s => { const [a, m, d] = s.split('-').map(Number); return `${d} ${MESES[m - 1]}`; };
+const fechaLarga = s => { const [a, m, d] = s.split('-').map(Number); return `${d} ${MESES[m - 1]} ${a}`; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NOMBRE_MODELO = { Ensamble: 'ensamble', LightGBM: 'LightGBM', ExtraTrees: 'ExtraTrees', Ridge: 'Ridge',
+  BinomialNegativa: 'binomial negativa', LightGBM_clf: 'LightGBM', Logistica: 'regresión logística',
+  Regla_persistencia: 'Regla simple' };
+
+const SEMAFORO = {
+  'control de referencia insuficiente': { color: 'var(--serio)', txt: 'Insuficiente', largo: 'El control de referencia no alcanzaría' },
+  'control de referencia suficiente': { color: 'var(--bien)', txt: 'Suficiente', largo: 'El control de referencia alcanzaría' },
+  'fuera del rango del paper': { color: 'var(--neutro)', txt: 'Fuera de rango', largo: 'Temperatura fuera del rango medido en el paper' },
+};
+
+// ------------------------------------------------------------------ encabezado y resumen
+document.getElementById('subtitulo').textContent =
+  `Pronóstico con los casos notificados hasta la semana epidemiológica ${D.num_semana} de ${D.anio} ` +
+  `(del ${D.fecha} al ${D.fecha_fin}). Cubre las 4 semanas siguientes para ${D.entidades.length} departamentos y distritos. ` +
+  `Los datos de ${D.anio} son provisionales.`;
+document.getElementById('ref-ctl').textContent = String(D.control_ref).replace('.', ',');
+
+const E = D.entidades;
+const nA4 = E.filter(e => e.a4).length, nA1 = E.filter(e => e.a1).length;
+const nInsuf = E.filter(e => e.semaforo === 'control de referencia insuficiente').length;
+const nAmbos = E.filter(e => e.a4 && e.semaforo === 'control de referencia insuficiente').length;
+const nSin = E.filter(e => e.casos == null).length;
+document.getElementById('kpis').innerHTML = [
+  [nA4, E.length, 'en alerta para las próximas 4 semanas'],
+  [nA1, E.length, 'en alerta para la próxima semana'],
+  [nAmbos, nA4, 'en alerta a 4 semanas y además con temperatura en la que el control de referencia no alcanzaría'],
+  [nSin, E.length, 'sin casos publicados esta semana (boletín negativo o sin dato): no tienen pronóstico de casos, y su probabilidad de alerta es menos confiable'],
+].map(([v, de, l]) => `<div class="card kpi"><div class="v num">${v} <small>de ${de}</small></div><div class="l">${l}</div></div>`).join('');
+
+// ------------------------------------------------------------------ tabla
+const estado = { tipo: 'todos', orden: 'p4', soloAlerta: false, sel: null };
+
+function celdaProb(p, activa, umbral) {
+  const txt = activa ? '<span class="estado"><span class="dot" style="background:var(--critico)"></span>Alerta</span>'
+                     : '<span class="estado" style="color:var(--ink-2)">No</span>';
+  return `<div class="prob" title="Probabilidad ${pct(p)}; se activa desde ${pct(umbral)}">
+    <span class="barra"><i class="${activa ? 'on' : ''}" style="width:${(p * 100).toFixed(1)}%"></i><b style="left:calc(${(umbral * 100).toFixed(1)}% - 1px)"></b></span>
+    <span class="num" style="width:40px;text-align:right">${pct(p)}</span>${txt}</div>`;
+}
+function celdaSemaforo(e) {
+  const s = SEMAFORO[e.semaforo];
+  return `<span class="estado"><span class="dot" style="background:${s.color}"></span>${s.txt}</span>`;
+}
+
+function pintarTabla() {
+  let filas = E.filter(e => (estado.tipo === 'todos' || e.tipo === estado.tipo) && (!estado.soloAlerta || e.a1 || e.a4));
+  const o = estado.orden;
+  filas.sort(o === 'nombre' ? (a, b) => a.nombre.localeCompare(b.nombre, 'es')
+                            : (a, b) => (b[o] ?? -1) - (a[o] ?? -1) || b.p1 - a.p1);
+  const tb = document.getElementById('filas');
+  tb.innerHTML = filas.map(e => `<tr data-id="${e.id}" aria-selected="${e.id === estado.sel}" tabindex="0">
+    <td>${esc(e.nombre)}${e.tipo === 'distrito' ? ' <span class="tipo">distrito</span>' : ''}</td>
+    <td class="r num">${e.casos == null ? '<span class="sin">sin dato</span>' : f0(e.casos)}</td>
+    <td class="r num">${e.suma4 == null ? '<span class="sin">sin pronóstico</span>' : f0(e.suma4)}</td>
+    <td>${celdaProb(e.p1, e.a1, D.umbral_alerta.alerta_1sem)}</td>
+    <td>${celdaProb(e.p4, e.a4, D.umbral_alerta.alerta_4sem)}</td>
+    <td>${celdaSemaforo(e)}</td></tr>`).join('') ||
+    '<tr><td colspan="6" class="sin">Ninguna entidad cumple el filtro.</td></tr>';
+  if (!filas.some(e => e.id === estado.sel) && filas.length) seleccionar(filas[0].id, false);
+}
+document.getElementById('filas').addEventListener('click', ev => {
+  const tr = ev.target.closest('tr[data-id]'); if (tr) seleccionar(tr.dataset.id);
+});
+document.getElementById('filas').addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  const tr = ev.target.closest('tr[data-id]'); if (tr) { ev.preventDefault(); seleccionar(tr.dataset.id); }
+});
+document.querySelectorAll('#f-tipo button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#f-tipo button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  estado.tipo = b.dataset.v; pintarTabla();
+}));
+document.getElementById('f-orden').addEventListener('change', ev => { estado.orden = ev.target.value; pintarTabla(); });
+document.getElementById('f-alerta').addEventListener('change', ev => { estado.soloAlerta = ev.target.checked; pintarTabla(); });
+
+function seleccionar(id, repintar = true) {
+  estado.sel = id;
+  document.querySelectorAll('#filas tr[data-id]').forEach(tr => tr.setAttribute('aria-selected', tr.dataset.id === id));
+  pintarDetalle(E.find(e => e.id === id));
+}
+
+// ------------------------------------------------------------------ detalle
+function pintarDetalle(e) {
+  const s = SEMAFORO[e.semaforo];
+  const umbralTxt = e.umbral1 == null ? 'sin umbral calculado (faltan semanas con dato)' : `${f0(e.umbral1)} casos por semana`;
+  const ctl = e.phiKx == null ? '—' : String(e.phiKx).replace('.', ',');
+  const temp = e.temp == null ? '—' : String(e.temp).replace('.', ',') + ' °C';
+  document.getElementById('detalle').innerHTML = `
+    <div class="det-cab">
+      <div><h2>${esc(e.nombre)}</h2>
+        <div class="tipo">${e.tipo === 'distrito' ? 'Distrito' : 'Departamento'} · umbral de alerta semanal: ${umbralTxt}</div></div>
+    </div>
+    <div class="leyenda">
+      <span><i class="sw-linea" style="background:var(--obs)"></i>Casos notificados</span>
+      <span><i class="sw-linea" style="background:var(--pron)"></i>Pronóstico</span>
+      <span><i class="sw-banda" style="background:var(--banda80)"></i>80 % de probabilidad</span>
+      <span><i class="sw-banda" style="background:var(--banda95)"></i>95 %</span>
+      <span><i class="sw-umbral"></i>Umbral de alerta (percentil 90)</span>
+    </div>
+    <div class="grafico" id="graf"></div>
+    ${e.pron[0].y == null ? `<p class="nota">No hay casos publicados para la semana ${D.num_semana}, así que el modelo no emite pronóstico de casos para ${esc(e.nombre)}. La probabilidad de alerta se calculó sin el dato de esta semana y es menos confiable.</p>` : ''}
+    <div class="pron4">${e.pron.map(p => `<div>
+      <div class="h">Semana del ${fechaCorta(p.f)}</div>
+      <div class="y num">${f0(p.y)}</div>
+      <div class="i num">${p.y == null ? 'sin pronóstico' : `80 %: ${f0(p.lo80)} a ${f0(p.hi80)}`}</div></div>`).join('')}</div>
+    <div class="bloques">
+      <div class="bloque"><div class="t">Probabilidad de superar el umbral</div>
+        ${celdaProb(e.p1, e.a1, D.umbral_alerta.alerta_1sem)}<div class="tipo" style="margin:2px 0 6px">próxima semana</div>
+        ${celdaProb(e.p4, e.a4, D.umbral_alerta.alerta_4sem)}<div class="tipo" style="margin-top:2px">suma de las próximas 4 semanas${e.umbral4 == null ? '' : ` (umbral ${f0(e.umbral4)} casos)`}</div>
+        <p>La raya vertical marca desde qué probabilidad se activa la alerta. Ese punto se fijó con los datos de validación.</p></div>
+      <div class="bloque"><div class="t">Control vectorial según Q(T)</div>
+        <span class="estado" style="font-size:14px"><span class="dot" style="background:${s.color}"></span>${s.largo}</span>
+        <p>Temperatura media de la semana anterior: <b>${temp}</b>. ${e.semaforo === 'fuera del rango del paper'
+          ? 'El paper solo midió los parámetros del mosquito entre 19 y 29,8 °C, así que aquí no se emite juicio.'
+          : `Control necesario φ·Kx = <b>${ctl}</b> frente a ${String(D.control_ref).replace('.', ',')} de referencia.`}</p>
+        <p>Incidencia pronosticada dentro de 4 semanas: <b>${e.incid4 == null ? '—' : String(e.incid4).replace('.', ',')}</b> casos por 100.000 hab. Camas: ${e.camas == null ? '—' : f0(e.camas)} por 100.000.</p></div>
+    </div>`;
+  dibujar(e);
+}
+
+// ------------------------------------------------------------------ gráfico
+function dibujar(e) {
+  const cont = document.getElementById('graf');
+  const W = 620, H = 280, m = { t: 12, r: 14, b: 28, l: 44 };
+  const serie = e.serie, pron = e.pron;
+  const xs = [...serie.map(d => d.f), ...pron.map(d => d.f)];
+  const n = xs.length, iHoy = serie.length - 1;
+  const X = i => m.l + (i / (n - 1)) * (W - m.l - m.r);
+  const maxY = Math.max(1, ...serie.map(d => Math.max(d.y ?? 0, d.u ?? 0)), ...pron.map(d => d.hi95 ?? 0));
+  const paso = escalon(maxY);
+  const top = Math.ceil(maxY / paso) * paso;
+  const Y = v => m.t + (1 - v / top) * (H - m.t - m.b);
+
+  const ticksY = []; for (let v = 0; v <= top + 1e-9; v += paso) ticksY.push(v);
+  const ticksX = xs.map((f, i) => [f, i]).filter(([f, i]) => { const d = Number(f.slice(8)); return d <= 7; });
+
+  // Líneas observadas con huecos donde falta dato.
+  const tramos = []; let cur = [];
+  serie.forEach((d, i) => { if (d.y == null) { if (cur.length) tramos.push(cur); cur = []; } else cur.push([X(i), Y(d.y)]); });
+  if (cur.length) tramos.push(cur);
+  const linea = pts => pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+  const umbral = []; let cu = [];
+  serie.forEach((d, i) => { if (d.u == null) { if (cu.length) umbral.push(cu); cu = []; } else cu.push([X(i), Y(d.u)]); });
+  if (cu.length) umbral.push(cu);
+
+  // El pronóstico arranca en la última semana observada (si tiene dato) para que la línea no quede suelta.
+  const ancla = serie[iHoy].y;
+  const pp = pron.map((d, k) => ({ ...d, i: iHoy + 1 + k })).filter(d => d.y != null);
+  const banda = (lo, hi) => {
+    const ida = pp.map(d => [X(d.i), Y(d[hi])]), vuelta = pp.slice().reverse().map(d => [X(d.i), Y(d[lo])]);
+    if (ancla != null) { ida.unshift([X(iHoy), Y(ancla)]); vuelta.push([X(iHoy), Y(ancla)]); }
+    return linea([...ida, ...vuelta]) + 'Z';
+  };
+  const ptsPron = pp.map(d => [X(d.i), Y(d.y)]);
+  if (ancla != null) ptsPron.unshift([X(iHoy), Y(ancla)]);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Casos semanales de ${esc(e.nombre)} y pronóstico de 4 semanas">`;
+  ticksY.forEach(v => {
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v === 0 ? '--axis' : '--grid'})" stroke-width="1"/>`;
+    svg += `<text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--ink-2)" class="num">${fmt.format(v)}</text>`;
+  });
+  ticksX.forEach(([f, i]) => {
+    svg += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--ink-2)">${MESES[Number(f.slice(5, 7)) - 1]}${f.slice(5, 7) === '01' ? ' ' + f.slice(2, 4) : ''}</text>`;
+  });
+  svg += `<line x1="${X(iHoy)}" x2="${X(iHoy)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" stroke-dasharray="2 3"/>`;
+  svg += `<text x="${X(iHoy) - 4}" y="${m.t + 10}" text-anchor="end" font-size="11" fill="var(--ink-2)">sem. ${D.num_semana}</text>`;
+  if (pp.length) {
+    svg += `<path d="${banda('lo95', 'hi95')}" fill="var(--banda95)"/>`;
+    svg += `<path d="${banda('lo80', 'hi80')}" fill="var(--banda80)"/>`;
+  }
+  umbral.forEach(t => svg += `<path d="${linea(t)}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="5 4"/>`);
+  tramos.forEach(t => svg += `<path d="${linea(t)}" fill="none" stroke="var(--obs)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
+  if (pp.length) svg += `<path d="${linea(ptsPron)}" fill="none" stroke="var(--pron)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pp.forEach(d => svg += `<circle cx="${X(d.i)}" cy="${Y(d.y)}" r="4" fill="var(--pron)" stroke="var(--surface)" stroke-width="2"/>`);
+  svg += `<line id="cruz" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink-2)" stroke-width="1" visibility="hidden"/>`;
+  svg += `<circle id="punto" r="4.5" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  svg += `<rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent" id="zona"/>`;
+  svg += `</svg><div class="tip" id="tip"></div>`;
+  cont.innerHTML = svg;
+
+  const el = cont.querySelector('svg'), zona = el.querySelector('#zona'), tip = cont.querySelector('#tip');
+  const cruz = el.querySelector('#cruz'), punto = el.querySelector('#punto');
+  const mover = ev => {
+    const r = el.getBoundingClientRect(), esc_ = W / r.width;
+    const px = (ev.clientX - r.left) * esc_;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / (W - m.l - m.r) * (n - 1))));
+    cruz.setAttribute('x1', X(i)); cruz.setAttribute('x2', X(i)); cruz.setAttribute('visibility', 'visible');
+    let html, yv, col;
+    if (i <= iHoy) {
+      const d = serie[i]; yv = d.y; col = 'var(--obs)';
+      html = `<b>Semana ${String(d.s).slice(4)} de ${String(d.s).slice(0, 4)}</b> · inicia ${fechaLarga(d.f)}<br>` +
+        `Casos notificados: <b class="num">${d.y == null ? 'sin dato' : f0(d.y)}</b><br>` +
+        `Umbral de alerta: <span class="num">${d.u == null ? '—' : f0(d.u)}</span>`;
+    } else if (!pp.length) {
+      const d = pron[i - iHoy - 1]; yv = null;
+      html = `<b>Dentro de ${d.h} semana${d.h > 1 ? 's' : ''}</b> · inicia ${fechaLarga(d.f)}<br>Sin pronóstico: falta el dato de la semana ${D.num_semana}`;
+    } else {
+      const d = pp[i - iHoy - 1]; yv = d.y; col = 'var(--pron)';
+      html = `<b>Dentro de ${d.h} semana${d.h > 1 ? 's' : ''}</b> · inicia ${fechaLarga(d.f)}<br>` +
+        `Pronóstico: <b class="num">${f0(d.y)}</b> casos<br>` +
+        `80 %: <span class="num">${f0(d.lo80)} a ${f0(d.hi80)}</span> · 95 %: <span class="num">${f0(d.lo95)} a ${f0(d.hi95)}</span>`;
+    }
+    if (yv != null) { punto.setAttribute('cx', X(i)); punto.setAttribute('cy', Y(yv)); punto.setAttribute('fill', col); punto.setAttribute('visibility', 'visible'); }
+    else punto.setAttribute('visibility', 'hidden');
+    tip.innerHTML = html; tip.style.display = 'block';
+    const xpx = X(i) / esc_, ancho = tip.offsetWidth;
+    tip.style.left = (xpx + 14 + ancho > r.width ? xpx - 14 - ancho : xpx + 14) + 'px';
+    tip.style.top = '8px';
+  };
+  zona.addEventListener('pointermove', mover);
+  zona.addEventListener('pointerleave', () => { tip.style.display = 'none'; cruz.setAttribute('visibility', 'hidden'); punto.setAttribute('visibility', 'hidden'); });
+}
+function escalon(max) {
+  const bruto = max / 4, p = Math.pow(10, Math.floor(Math.log10(bruto))), r = bruto / p;
+  return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * p;
+}
+
+// ------------------------------------------------------------------ confianza
+const dc = D.desempeno_casos;
+document.getElementById('conf-casos-sub').textContent =
+  `Modelo ${NOMBRE_MODELO[D.modelo_casos] || D.modelo_casos}, evaluado en 2025 (año que no se usó para entrenar ni elegir el modelo) contra repetir la última semana observada.`;
+document.getElementById('t-casos').innerHTML = `<thead><tr><th>Horizonte</th><th class="r">Error medio (casos/sem.)</th>
+  <th class="r">Repetir última sem.</th><th class="r">Mejora</th><th class="r">Reales dentro del 80 %</th><th class="r">Dentro del 95 %</th></tr></thead><tbody>` +
+  dc.map(r => `<tr style="cursor:default"><td>${r.h} semana${r.h > 1 ? 's' : ''}</td><td class="r num">${String(r.MAE).replace('.', ',')}</td>
+    <td class="r num">${String(r.MAE_pers).replace('.', ',')}</td><td class="r num">${String(r.mejora).replace('.', ',')} %</td>
+    <td class="r num">${String(r.cob80).replace('.', ',')} %</td><td class="r num">${String(r.cob95).replace('.', ',')} %</td></tr>`).join('') + '</tbody>';
+document.getElementById('conf-casos-nota').textContent =
+  'Error medio: diferencia promedio, en casos por semana, entre lo pronosticado y lo notificado en cada entidad. ' +
+  'Si los intervalos están bien calibrados, alrededor del 80 % y del 95 % de los valores reales deben caer dentro de ellos, y así ocurre.';
+
+document.getElementById('t-alertas').innerHTML = `<thead><tr><th>Alerta</th><th>Método</th><th class="r">Sensibilidad</th>
+  <th class="r">Precisión</th><th class="r">F1</th><th class="r">Inicios avisados</th></tr></thead><tbody>` +
+  D.desempeno_alerta.map(r => `<tr style="cursor:default"><td>${r.tarea === 'alerta_1sem' ? 'Próxima semana' : 'Próximas 4 sem.'}</td>
+    <td>${r.elegido ? '<b>Modelo (' + (NOMBRE_MODELO[r.modelo] || r.modelo) + ')</b>' : 'Regla simple'}</td>
+    <td class="r num">${pct(r.sensibilidad)}</td><td class="r num">${pct(r.precision)}</td>
+    <td class="r num">${String(r.F1).replace('.', ',')}</td>
+    <td class="r num">${Math.round(r.sens_inicios * r.inicios)} de ${r.inicios}</td></tr>`).join('') + '</tbody>';
+
+pintarTabla();
+</script>
+</body>
+</html>

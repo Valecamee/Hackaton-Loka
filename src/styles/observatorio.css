@@ -1,0 +1,172 @@
+:root {
+  --petrol-dark: #113836;
+  --petrol-main: #143d3a;
+  --petrol-soft: #2b6770;
+  --bg-paper: #f7f5f0;
+  --bg-canvas: #f4f3ef;
+  --bg-white: #ffffff;
+  --border-hairline: #e5e2dc;
+  --border-strong: #d3cec5;
+  --ink-primary: #182026;
+  --ink-secondary: #4b5563;
+  --ink-muted: #64748b;
+  --pikup-red: #d92332;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif !important;
+  font-optical-sizing: auto;
+}
+
+.num-tabular {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar limpia */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #eeece6;
+}
+::-webkit-scrollbar-thumb {
+  background: #c7c2b8;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Rótulos cartográficos sobre imagen satelital */
+.rotulo-mapa {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  pointer-events: none;
+  user-select: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+.rotulo-mar {
+  font-style: italic;
+  font-weight: 500;
+  color: rgba(219, 234, 254, 0.72);
+  letter-spacing: 0.22em;
+}
+
+/* Pin / tarjeta limpia sobre departamento seleccionado (estilo referencia Santiago) */
+.pin-seleccion {
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(-10px);
+}
+
+.pin-card {
+  background: rgba(255, 255, 255, 0.96);
+  color: #182026;
+  border-radius: 8px;
+  padding: 6px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+  border-left: 4px solid var(--pin-color, #143d3a);
+  min-width: 138px;
+  backdrop-filter: blur(8px);
+}
+
+.pin-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.pin-meta {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #4b5563;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+.pin-stem {
+  width: 2px;
+  height: 12px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.pin-target {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  background: var(--pin-color, #dc2626);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #4b5563 !important;
+  border: 1px solid #e5e2dc;
+  font-size: 10.5px !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: #143d3a !important;
+}
+
+@keyframes fadeInSoft {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-enter {
+  animation: fadeInSoft 200ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-enter {
+    animation: none;
+  }
+}
