@@ -10,7 +10,8 @@ import {
 } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import ReactEchart from "components/base/ReactEchart";
-import { Entidad, OBSERVADO, PRONOSTICO, fechaCorta, num } from "data/tablero";
+import { Entidad, CANAL, Zona, fechaCorta, num } from "data/tablero";
+import { tinta } from "theme/colors";
 
 echarts.use([
   LineChart,
@@ -38,7 +39,6 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
     const ultimo = serie[nObs - 1]?.y ?? null;
 
     const observado = [...serie.map((p) => p.y), ...vacio(pron.length)];
-    const umbral = [...serie.map((p) => p.u), ...vacio(pron.length)];
     // El pronóstico arranca en la última semana observada para que la línea sea continua.
     const pronostico = tienePron
       ? [
@@ -63,6 +63,46 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
     const b80 = banda("lo80", "hi80");
     const texto = theme.palette.text.secondary;
     const gris = theme.palette.grey[700];
+    const LINEA = tinta[900];
+
+    // Canal endémico al estilo del INS: franjas de color apiladas detrás de los casos. El eje se
+    // ajusta a los casos (no al límite superior), así que si el límite queda muy alto la franja roja
+    // no alcanza a verse: eso también es información.
+    const canales = [...serie.map((p) => p.c), ...pron.map((p) => p.c)];
+    const maxDatos = Math.max(
+      1,
+      ...serie.map((p) => p.y ?? 0),
+      ...pron.map((p) => p.hi95 ?? p.y ?? 0),
+    );
+    const techo = Math.ceil((maxDatos * 1.2) / 10) * 10;
+    const tramo = (z: Zona) =>
+      canales.map((c) => {
+        if (!c) return null;
+        const li = Math.min(c.li, techo);
+        const me = Math.min(c.me, techo);
+        const ls = Math.min(c.ls, techo);
+        return z === "debajo"
+          ? li
+          : z === "esperado"
+            ? me - li
+            : z === "alarma"
+              ? ls - me
+              : techo - ls;
+      });
+    const zonasDeAbajo: Zona[] = ["debajo", "esperado", "alarma", "brote"];
+    const canalSeries = zonasDeAbajo.map((z) => ({
+      name: CANAL[z].corto,
+      type: "line",
+      data: tramo(z),
+      stack: "canal",
+      symbol: "none",
+      silent: true,
+      lineStyle: { opacity: 0 },
+      areaStyle: { color: CANAL[z].color, opacity: 0.55 },
+      itemStyle: { color: CANAL[z].color },
+      tooltip: { show: false },
+      z: 0,
+    }));
 
     const bandaSeries = (
       nombre: string,
@@ -85,8 +125,8 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
         data: b.ancho,
         stack: nombre,
         lineStyle: { opacity: 0 },
-        areaStyle: { color: PRONOSTICO, opacity: opacidad },
-        itemStyle: { color: PRONOSTICO, opacity: opacidad + 0.2 },
+        areaStyle: { color: LINEA, opacity: opacidad },
+        itemStyle: { color: LINEA, opacity: opacidad + 0.2 },
         symbol: "none",
         silent: true,
       },
@@ -101,7 +141,13 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
         itemWidth: 18,
         itemHeight: 10,
         textStyle: { color: texto, fontFamily: theme.typography.fontFamily },
-        data: ["Observado", "Pronóstico", "IC 80 %", "IC 95 %", "Umbral"],
+        data: [
+          "Observado",
+          "Pronóstico",
+          "IC 80 %",
+          "IC 95 %",
+          ...zonasDeAbajo.map((z) => CANAL[z].corto).reverse(),
+        ],
       },
       tooltip: {
         trigger: "axis",
@@ -121,14 +167,17 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
           const lineas = [`<b>Semana del ${fechaCorta(fechas[i])}</b>`];
           if (i < nObs) {
             lineas.push(`Casos observados: <b>${num(serie[i].y)}</b>`);
-            if (serie[i].u !== null)
-              lineas.push(`Umbral de alerta: ${num(Math.round(serie[i].u!))}`);
           } else {
             const p = pron[i - nObs];
             lineas.push(`Pronóstico (${p.h} sem.): <b>${num(p.y)}</b>`);
             lineas.push(`80 %: ${num(p.lo80)} – ${num(p.hi80)}`);
             lineas.push(`95 %: ${num(p.lo95)} – ${num(p.hi95)}`);
           }
+          const c = canales[i];
+          if (c)
+            lineas.push(
+              `Canal: esperado ${num(Math.round(c.li))}–${num(Math.round(c.me))}, límite superior ${num(Math.round(c.ls))}`,
+            );
           return lineas.join("<br/>");
         },
       },
@@ -148,20 +197,14 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
       yAxis: {
         type: "value",
         min: 0,
+        max: techo,
         splitLine: { lineStyle: { color: theme.palette.grey[300] } },
         axisLabel: { color: texto, fontSize: 11 },
       },
       series: [
-        ...bandaSeries("IC 95 %", b95, 0.15),
-        ...bandaSeries("IC 80 %", b80, 0.25),
-        {
-          name: "Umbral",
-          type: "line",
-          data: umbral,
-          symbol: "none",
-          lineStyle: { color: gris, width: 1.5, type: "dashed" },
-          itemStyle: { color: gris },
-        },
+        ...canalSeries,
+        ...bandaSeries("IC 95 %", b95, 0.1),
+        ...bandaSeries("IC 80 %", b80, 0.18),
         {
           name: "Observado",
           type: "line",
@@ -169,8 +212,8 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
           symbol: "circle",
           showSymbol: false,
           symbolSize: 8,
-          lineStyle: { color: OBSERVADO, width: 2 },
-          itemStyle: { color: OBSERVADO, borderColor: "#fff", borderWidth: 2 },
+          lineStyle: { color: LINEA, width: 2 },
+          itemStyle: { color: LINEA, borderColor: "#fff", borderWidth: 2 },
           markLine: {
             silent: true,
             symbol: "none",
@@ -186,8 +229,8 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
           symbol: "circle",
           symbolSize: 8,
           showSymbol: true,
-          lineStyle: { color: PRONOSTICO, width: 2 },
-          itemStyle: { color: PRONOSTICO, borderColor: "#fff", borderWidth: 2 },
+          lineStyle: { color: LINEA, width: 2, type: "dashed" },
+          itemStyle: { color: LINEA, borderColor: "#fff", borderWidth: 2 },
         },
       ],
     };

@@ -12,6 +12,8 @@ import {
   entidades,
   Entidad,
   SEMAFORO,
+  CANAL,
+  Zona,
   num,
   pct,
   dec,
@@ -80,6 +82,27 @@ const Dato = ({ titulo, valor }: { titulo: string; valor: string }) => (
     <Typography variant="h6" lineHeight={1.3}>
       {valor}
     </Typography>
+  </Box>
+);
+
+// Situación frente al canal endémico: marca con el color del INS y el nombre de la zona en tinta.
+const Situacion = ({ titulo, z }: { titulo: string; z: Zona | null }) => (
+  <Box flex={1} minWidth={0}>
+    <Typography variant="caption" color="text.secondary" component="p">
+      {titulo}
+    </Typography>
+    <Stack direction="row" alignItems="center" spacing={0.75} mt={0.25}>
+      <Box
+        width={12}
+        height={12}
+        flexShrink={0}
+        borderRadius={0.5}
+        bgcolor={z ? CANAL[z].color : "grey.400"}
+      />
+      <Typography variant="body2" fontWeight={600}>
+        {z ? CANAL[z].corto : "Sin datos"}
+      </Typography>
+    </Stack>
   </Box>
 );
 
@@ -162,11 +185,32 @@ const Detalle = ({ entidad: e, onSeleccion }: DetalleProps) => {
           <Dato titulo="Camas /100k hab." valor={dec(e.camas)} />
         </Box>
 
+        <Box mt={2} p={1.5} borderRadius={2} border={1} borderColor="grey.300">
+          <Typography variant="body2" fontWeight={700}>
+            Canal endémico
+          </Typography>
+          <Stack direction="row" spacing={1.5} mt={1}>
+            <Situacion titulo={`Semana ${tablero.num_semana}`} z={e.sit} />
+            <Situacion titulo="Próximas 4 semanas" z={e.sit4} />
+          </Stack>
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            component="p"
+            mt={1}
+          >
+            {e.racha > 0
+              ? `Lleva ${e.racha} ${e.racha === 1 ? "semana" : "semanas seguidas"} por encima del límite superior${e.racha > 3 ? ": situación de brote según el INS" : ""}. `
+              : ""}
+            Método de Bortman con {tablero.canal_anios}.
+          </Typography>
+        </Box>
+
         <Stack
-          mt={2}
+          mt={1.5}
           p={1.5}
           spacing={1.25}
-          borderRadius={3}
+          borderRadius={2}
           border={1}
           borderColor="grey.300"
           alignItems="flex-start"
@@ -213,7 +257,8 @@ const Detalle = ({ entidad: e, onSeleccion }: DetalleProps) => {
             fontWeight={400}
             component="p"
           >
-            52 semanas observadas y las 4 siguientes ({tablero.modelo_casos})
+            52 semanas observadas y las 4 siguientes ({tablero.modelo_casos}),
+            sobre el canal endémico
           </Typography>
         )}
         <SerieChart

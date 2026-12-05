@@ -6,7 +6,17 @@ export interface PuntoSerie {
   s: number; // semana epidemiológica (AAAASS)
   y: number | null; // casos observados
   u: number | null; // umbral de alerta (p90 de las últimas 52 semanas)
+  c: Canal | null; // canal endémico de esa semana
 }
+
+// Canal endémico (método Bortman, como el INS): límites de casos para una semana.
+export interface Canal {
+  li: number; // límite inferior
+  me: number; // media geométrica
+  ls: number; // límite superior
+}
+
+export type Zona = "debajo" | "esperado" | "alarma" | "brote";
 
 export interface PuntoPronostico {
   f: string;
@@ -16,6 +26,7 @@ export interface PuntoPronostico {
   hi80: number | null;
   lo95: number | null;
   hi95: number | null;
+  c: Canal | null;
 }
 
 export type Semaforo =
@@ -40,6 +51,9 @@ export interface Entidad {
   temp: number | null;
   phiKx: number | null;
   semaforo: Semaforo;
+  sit: Zona | null; // situación de la semana actual según el canal
+  racha: number; // semanas seguidas por encima del límite superior
+  sit4: Zona | null; // pronóstico de 4 semanas frente al canal de esas semanas
   serie: PuntoSerie[];
   pron: PuntoPronostico[];
 }
@@ -76,6 +90,7 @@ export interface Tablero {
   modelo_alerta: Record<"alerta_1sem" | "alerta_4sem", string>;
   umbral_alerta: Record<"alerta_1sem" | "alerta_4sem", number>;
   control_ref: number;
+  canal_anios: string;
   desempeno_casos: DesempenoCasos[];
   desempeno_alerta: DesempenoAlerta[];
   entidades: Entidad[];
@@ -127,6 +142,39 @@ export const SEMAFORO: Record<
   },
 };
 
+// Colores del canal endémico tal como los usa el INS (informe de evento de dengue, anexo 4).
+// El amarillo no da contraste como texto: el texto va en tinta y el color va en la marca.
+export const CANAL: Record<
+  Zona,
+  { color: string; icono: string; corto: string; largo: string }
+> = {
+  brote: {
+    color: "#C00000",
+    icono: "ic:round-error",
+    corto: "Sobre el límite",
+    largo: "Por encima del límite superior (brote)",
+  },
+  alarma: {
+    color: "#FFD966",
+    icono: "ic:round-warning",
+    corto: "Alarma",
+    largo: "Entre la media y el límite superior",
+  },
+  esperado: {
+    color: "#A9D08E",
+    icono: "ic:round-check-circle",
+    corto: "Esperado",
+    largo: "Dentro de lo esperado",
+  },
+  debajo: {
+    color: "#9BC2E6",
+    icono: "ic:round-arrow-circle-down",
+    corto: "Bajo el límite",
+    largo: "Por debajo del límite inferior",
+  },
+};
+export const ZONAS: Zona[] = ["brote", "alarma", "esperado", "debajo"];
+
 export interface Clase {
   desde: number;
   hasta: number;
@@ -141,35 +189,24 @@ const clasesProb: Clase[] = [0, 0.2, 0.4, 0.6, 0.8].map((d, i) => ({
   etiqueta: `${Math.round(d * 100)}–${Math.round((d + 0.2) * 100)} %`,
 }));
 
-const cortesIncid = [0, 2, 5, 10, 20, Infinity];
-const clasesIncid: Clase[] = cortesIncid.slice(0, -1).map((d, i) => ({
-  desde: d,
-  hasta: cortesIncid[i + 1],
-  color: RAMPA[i],
-  etiqueta:
-    cortesIncid[i + 1] === Infinity ? `≥ ${d}` : `${d}–${cortesIncid[i + 1]}`,
-}));
-
-export type Metrica = "p4" | "p1" | "incid4" | "semaforo";
+export type Metrica = "sit4" | "sit" | "p4" | "semaforo";
 
 export const METRICAS: Record<
   Metrica,
   { titulo: string; corto: string; clases?: Clase[] }
 > = {
+  sit4: {
+    titulo: `Casos pronosticados para las próximas 4 semanas frente al canal endémico`,
+    corto: "Canal, 4 sem.",
+  },
+  sit: {
+    titulo: `Casos de la semana ${tablero.num_semana} frente al canal endémico`,
+    corto: `Canal, sem. ${tablero.num_semana}`,
+  },
   p4: {
-    titulo: "Probabilidad de alerta en las próximas 4 semanas",
-    corto: "Alerta 4 sem.",
+    titulo: "Probabilidad de alerta del modelo en las próximas 4 semanas",
+    corto: "Prob. alerta",
     clases: clasesProb,
-  },
-  p1: {
-    titulo: "Probabilidad de alerta la próxima semana",
-    corto: "Alerta 1 sem.",
-    clases: clasesProb,
-  },
-  incid4: {
-    titulo: "Incidencia pronosticada a 4 semanas (casos por 100.000 hab.)",
-    corto: "Incidencia",
-    clases: clasesIncid,
   },
   semaforo: {
     titulo: "Control vectorial según el índice Q(T)",
@@ -178,13 +215,17 @@ export const METRICAS: Record<
 };
 
 export const valorMetrica = (e: Entidad, m: Metrica): number | null => {
-  if (m === "semaforo") return null;
+  if (m !== "p4") return null;
   return e[m];
 };
 
 export const colorMetrica = (e: Entidad | undefined, m: Metrica): string => {
   if (!e) return SIN_DATOS;
   if (m === "semaforo") return SEMAFORO[e.semaforo].color;
+  if (m === "sit" || m === "sit4") {
+    const z = e[m];
+    return z ? CANAL[z].color : SIN_DATOS;
+  }
   const v = valorMetrica(e, m);
   if (v === null) return SIN_DATOS;
   const clases = METRICAS[m].clases!;

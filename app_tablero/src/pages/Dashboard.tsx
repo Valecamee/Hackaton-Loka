@@ -5,7 +5,6 @@ import MapaAlertas from "components/sections/dengue/MapaAlertas";
 import Detalle from "components/sections/dengue/Detalle";
 import Ranking from "components/sections/dengue/Ranking";
 import TablaEntidades from "components/sections/dengue/TablaEntidades";
-import Desempeno from "components/sections/dengue/Desempeno";
 import { entidades, departamentos, Metrica } from "data/tablero";
 
 // Al abrir, se muestra el departamento con mayor probabilidad de alerta a 4 semanas.
@@ -20,7 +19,7 @@ const ancla = { scrollMarginTop: 16 };
 
 const Dashboard = () => {
   const [seleccion, setSeleccion] = useState(inicial);
-  const [metrica, setMetrica] = useState<Metrica>("p4");
+  const [metrica, setMetrica] = useState<Metrica>("sit4");
   const entidad = entidades.find((e) => e.id === seleccion)!;
 
   return (
@@ -46,11 +45,8 @@ const Dashboard = () => {
         <TablaEntidades seleccion={seleccion} onSeleccion={setSeleccion} />
       </Grid>
 
-      <Grid id="ranking" size={{ xs: 12, md: 5 }} sx={ancla}>
+      <Grid id="ranking" size={{ xs: 12 }} sx={ancla}>
         <Ranking seleccion={seleccion} onSeleccion={setSeleccion} />
-      </Grid>
-      <Grid id="desempeno" size={{ xs: 12, md: 7 }} sx={ancla}>
-        <Desempeno />
       </Grid>
     </Grid>
   );

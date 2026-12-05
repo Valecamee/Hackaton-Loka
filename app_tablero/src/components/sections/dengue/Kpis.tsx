@@ -15,7 +15,7 @@ interface Cifra {
 const Kpis = () => {
   const n = departamentos.length;
   const a4 = departamentos.filter((e) => e.a4).length;
-  const a1 = departamentos.filter((e) => e.a1).length;
+  const sobre = departamentos.filter((e) => e.sit === "brote").length;
   const casos = departamentos.reduce((s, e) => s + (e.casos ?? 0), 0);
   const conPron = departamentos.filter((e) => e.suma4 !== null);
   const pron4 = conPron.reduce((s, e) => s + (e.suma4 ?? 0), 0);
@@ -31,10 +31,10 @@ const Kpis = () => {
       detalle: `probabilidad ≥ ${pct(tablero.umbral_alerta.alerta_4sem)}`,
     },
     {
-      titulo: "En alerta, próxima semana",
-      valor: `${a1}`,
+      titulo: `Sobre el límite del canal, sem. ${tablero.num_semana}`,
+      valor: `${sobre}`,
       de: `de ${n}`,
-      detalle: `probabilidad ≥ ${pct(tablero.umbral_alerta.alerta_1sem)}`,
+      detalle: "canal endémico, método del INS",
     },
     {
       titulo: `Casos, semana ${tablero.num_semana}`,

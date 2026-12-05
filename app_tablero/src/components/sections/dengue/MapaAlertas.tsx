@@ -20,11 +20,13 @@ import {
   colorMetrica,
   METRICAS,
   SEMAFORO,
+  CANAL,
+  ZONAS,
+  tablero,
   SIN_DATOS,
   Metrica,
   num,
   pct,
-  dec,
 } from "data/tablero";
 import { tinta } from "theme/colors";
 
@@ -128,11 +130,14 @@ const Tooltip = ({ id }: { id: string }) => {
           <span style={{ fontWeight: 400, opacity: 0.72 }}> · distrito</span>
         )}
       </Box>
-      {fila("Alerta 4 semanas", pct(e.p4) + (e.a4 ? " · activa" : ""))}
-      {fila("Alerta próxima semana", pct(e.p1) + (e.a1 ? " · activa" : ""))}
+      {fila(
+        `Canal, semana ${tablero.num_semana}`,
+        e.sit ? CANAL[e.sit].corto : "—",
+      )}
+      {fila("Canal, próximas 4 sem.", e.sit4 ? CANAL[e.sit4].corto : "—")}
       {fila("Casos última semana", num(e.casos))}
       {fila("Esperados en 4 semanas", num(e.suma4))}
-      {fila("Incidencia /100k", dec(e.incid4))}
+      {fila("Prob. alerta 4 semanas", pct(e.p4) + (e.a4 ? " · activa" : ""))}
       {fila("Control Q(T)", SEMAFORO[e.semaforo].corto)}
     </>
   );
@@ -142,6 +147,25 @@ const Tooltip = ({ id }: { id: string }) => {
 
 const Leyenda = ({ metrica }: { metrica: Metrica }) => {
   const clases = METRICAS[metrica].clases;
+  // Canal endémico: las cuatro zonas del INS, con su color y su nombre.
+  if (metrica === "sit" || metrica === "sit4")
+    return (
+      <Stack direction="row" flexWrap="wrap" columnGap={2} rowGap={1}>
+        {ZONAS.map((z) => (
+          <Stack key={z} direction="row" alignItems="center" spacing={0.75}>
+            <Box
+              width={12}
+              height={12}
+              borderRadius={0.5}
+              bgcolor={CANAL[z].color}
+            />
+            <Typography variant="caption" color="text.secondary">
+              {CANAL[z].corto}
+            </Typography>
+          </Stack>
+        ))}
+      </Stack>
+    );
   if (!clases)
     return (
       <Stack direction="row" flexWrap="wrap" columnGap={2.5} rowGap={1}>
@@ -165,12 +189,7 @@ const Leyenda = ({ metrica }: { metrica: Metrica }) => {
     ...clases.map((c) => c.desde),
     clases[clases.length - 1].hasta,
   ];
-  const fmt = (v: number) =>
-    v === Infinity
-      ? ""
-      : metrica === "incid4"
-        ? `${v}`
-        : `${Math.round(v * 100)}`;
+  const fmt = (v: number) => `${Math.round(v * 100)}`;
   return (
     <Box flex="1 1 240px" maxWidth={340}>
       <Box display="flex" height={10} borderRadius={0.5} overflow="hidden">
@@ -198,8 +217,7 @@ const Leyenda = ({ metrica }: { metrica: Metrica }) => {
             }}
           >
             {fmt(v)}
-            {i === clases.length && metrica !== "incid4" ? " %" : ""}
-            {i === clases.length && metrica === "incid4" ? "+" : ""}
+            {i === clases.length ? " %" : ""}
           </Typography>
         ))}
       </Box>
@@ -742,6 +760,8 @@ const MapaAlertas = ({
           : "Toca un departamento para ver su detalle. Usa dos dedos para mover el mapa."}{" "}
         El sombreado es el relieve real; en 3D la altura está exagerada ×
         {EXAGERACION}.
+        {(metrica === "sit" || metrica === "sit4") &&
+          ` Canal endémico por el método de Bortman (como el INS) con los años ${tablero.canal_anios}: con tan pocos años el límite superior queda alto y el canal marca brote con cautela.`}
       </Typography>
     </Paper>
   );

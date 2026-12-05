@@ -9,22 +9,48 @@ import CollapseListItem from "./list-items/CollapseListItem";
 import sitemap from "routes/sitemap";
 import { tablero } from "data/tablero";
 
-// Marca tipográfica: sin degradado ni ícono en círculo.
-export const Marca = () => (
-  <Box textAlign="left">
-    <Typography
-      fontWeight={600}
-      fontSize="1.0625rem"
-      letterSpacing="-0.01em"
-      lineHeight={1.2}
-      color="text.primary"
-    >
-      Alerta dengue
-    </Typography>
-    <Typography variant="caption" color="text.secondary" component="p">
-      Colombia · por departamento
-    </Typography>
+// Marca de Pikup (de "picar" y Univalle): una gota sobre el rojo de la universidad.
+export const LogoPikup = ({ tam = 32 }: { tam?: number }) => (
+  <Box
+    component="svg"
+    viewBox="0 0 32 32"
+    width={tam}
+    height={tam}
+    flexShrink={0}
+    aria-hidden
+  >
+    <rect width="32" height="32" rx="8" fill="#C8102E" />
+    <path
+      d="M16 6.5c0 0-6.5 7.6-6.5 12.1a6.5 6.5 0 0 0 13 0C22.5 14.1 16 6.5 16 6.5z"
+      fill="#fff"
+    />
+    <circle cx="16" cy="19" r="2.1" fill="#C8102E" />
   </Box>
+);
+
+export const Marca = () => (
+  <Stack direction="row" alignItems="center" spacing={1.25} textAlign="left">
+    <LogoPikup />
+    <Box>
+      <Typography
+        fontWeight={700}
+        fontSize="1.25rem"
+        letterSpacing="-0.03em"
+        lineHeight={1}
+        color="text.primary"
+      >
+        Pikup
+      </Typography>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        component="p"
+        mt={0.25}
+      >
+        Alerta temprana de dengue
+      </Typography>
+    </Box>
+  </Stack>
 );
 
 const DrawerItems = () => {

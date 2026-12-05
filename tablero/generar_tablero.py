@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 CARPETA = Path(__file__).resolve().parent
 RAIZ = CARPETA.parent
@@ -54,6 +55,37 @@ hist['fecha_inicio'] = pd.to_datetime(hist['fecha_inicio'])
 hist = hist.groupby('entidad_id', group_keys=False).tail(SEMANAS_HISTORIA)
 fecha_actual = hist.loc[hist.semana_id == semana_actual, 'fecha_inicio'].iloc[0]
 
+# ---------------------------------------------------------------- canal endémico (método Bortman, como el INS)
+# Para cada entidad y semana epidemiológica: media geométrica de los casos de esa misma semana en los
+# años anteriores y su intervalo de confianza del 95 % (t de Student). Zonas del INS: por debajo del
+# límite inferior, dentro de lo esperado (hasta la media), alarma (hasta el límite superior) y por
+# encima del límite superior (brote). La base empieza en 2022: el canal de 2026 usa 2022-2025 (4 años,
+# incluidos los epidémicos 2023-2024, que el INS excluiría; con menos años no hay canal).
+con = sqlite3.connect(BASE)
+todo = pd.read_sql('SELECT entidad_id, anio_epi, semana_epi, casos_t FROM dengue_semanal', con)
+con.close()
+ANIOS_MIN_CANAL = 3
+
+
+def canal(entidad, anio, semana):
+    """Límites del canal para una semana; None si hay menos de ANIOS_MIN_CANAL años previos."""
+    sem = min(semana, 52)  # la semana 53 se compara con la 52
+    x = todo[(todo.entidad_id == entidad) & (todo.anio_epi < anio) & (todo.semana_epi == sem)]['casos_t'].dropna()
+    if len(x) < ANIOS_MIN_CANAL:
+        return None
+    lx = np.log(x.to_numpy(float) + 1)
+    m, n = lx.mean(), len(lx)
+    d = stats.t.ppf(0.975, n - 1) * lx.std(ddof=1) / np.sqrt(n)
+    return {'li': round(max(np.exp(m - d) - 1, 0), 1), 'me': round(max(np.exp(m) - 1, 0), 1),
+            'ls': round(max(np.exp(m + d) - 1, 0), 1)}
+
+
+def zona(y, c):
+    if y is None or c is None:
+        return None
+    return 'debajo' if y < c['li'] else 'esperado' if y <= c['me'] else 'alarma' if y <= c['ls'] else 'brote'
+
+
 # ---------------------------------------------------------------- modelos elegidos y su desempeño
 # Se repite la regla de modelo_departamental.py: se elige con 2024 y se informa 2025 (año de prueba, no visto).
 reg = pd.read_csv(RESULTADOS / 'metricas_regresion.csv')
@@ -93,13 +125,32 @@ entidades = []
 for r in pron.itertuples():
     h = hist[hist.entidad_id == r.entidad_id]
     serie = [{'f': d.fecha_inicio.strftime('%Y-%m-%d'), 's': int(d.semana_id), 'y': numero(d.casos_t),
-              'u': numero(d.umbral_p90_t1, 1)} for d in h.itertuples()]
+              'u': numero(d.umbral_p90_t1, 1),
+              'c': canal(r.entidad_id, int(d.semana_id) // 100, int(d.semana_id) % 100)} for d in h.itertuples()]
     pronostico = []
     for k in [1, 2, 3, 4]:
         f = fecha_actual + pd.Timedelta(weeks=k)
+        # Semana epidemiológica de la semana pronosticada (se cuenta desde la actual).
+        s_k = semana_actual + k
+        if s_k % 100 > 52 and not (todo.semana_epi == 53).any():
+            s_k = (s_k // 100 + 1) * 100 + s_k % 100 - 52
         pronostico.append({'f': f.strftime('%Y-%m-%d'), 'h': k, 'y': numero(getattr(r, f'pronostico_t{k}')),
                            'lo80': numero(getattr(r, f'lo80_t{k}')), 'hi80': numero(getattr(r, f'hi80_t{k}')),
-                           'lo95': numero(getattr(r, f'lo95_t{k}')), 'hi95': numero(getattr(r, f'hi95_t{k}'))})
+                           'lo95': numero(getattr(r, f'lo95_t{k}')), 'hi95': numero(getattr(r, f'hi95_t{k}')),
+                           'c': canal(r.entidad_id, s_k // 100, s_k % 100)})
+    # Situación según el canal: la semana actual observada, cuántas semanas seguidas lleva por encima
+    # del límite superior, y el pronóstico de 4 semanas frente a la suma del canal en esas semanas.
+    sit = zona(numero(r.casos_t), serie[-1]['c'])
+    racha = 0
+    for p in reversed(serie):
+        if zona(p['y'], p['c']) != 'brote':
+            break
+        racha += 1
+    c4 = [p['c'] for p in pronostico]
+    sit4 = None
+    if all(c4) and all(p['y'] is not None for p in pronostico):
+        sit4 = zona(sum(p['y'] for p in pronostico),
+                    {k: sum(c[k] for c in c4) for k in ('li', 'me', 'ls')})
     ult4 = h.loc[h.semana_id == semana_actual, 'umbral_p90_4sem']
     entidades.append({
         'id': r.entidad_id, 'nombre': r.entidad_territorial, 'tipo': r.tipo,
@@ -110,13 +161,14 @@ for r in pron.itertuples():
         'p1': float(r.prob_alerta_1sem), 'a1': bool(r.alerta_1sem_activada),
         'p4': float(r.prob_alerta_4sem), 'a4': bool(r.alerta_4sem_activada),
         'temp': numero(r.nasa_temp_lag1, 1), 'phiKx': numero(r.control_necesario_phiKx, 2),
-        'semaforo': r.semaforo_biologico, 'serie': serie, 'pron': pronostico})
+        'semaforo': r.semaforo_biologico, 'sit': sit, 'racha': racha, 'sit4': sit4,
+        'serie': serie, 'pron': pronostico})
 
 datos = {
     'semana': semana_actual, 'anio': semana_actual // 100, 'num_semana': semana_actual % 100,
     'fecha': fecha_corta(fecha_actual), 'fecha_fin': fecha_corta(fecha_actual + pd.Timedelta(days=6)),
     'modelo_casos': modelo_casos, 'modelo_alerta': modelo_alerta, 'umbral_alerta': umbral_alerta,
-    'control_ref': CONTROL_REFERENCIA, 'desempeno_casos': desempeno_casos, 'desempeno_alerta': desempeno_alerta,
+    'control_ref': CONTROL_REFERENCIA, 'canal_anios': '2022–2025', 'desempeno_casos': desempeno_casos, 'desempeno_alerta': desempeno_alerta,
     'entidades': entidades}
 
 plantilla = (CARPETA / 'plantilla_tablero.html').read_text(encoding='utf-8')

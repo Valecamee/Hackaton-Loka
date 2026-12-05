@@ -16,6 +16,7 @@ import {
   entidades,
   Entidad,
   SEMAFORO,
+  CANAL,
   num,
   pct,
   dec,
@@ -114,11 +115,40 @@ const columnas: GridColDef<Entidad>[] = [
     valueFormatter: (v: number | null) => dec(v),
   },
   {
-    field: "p1",
-    headerName: "Alerta 1 sem.",
-    flex: 1.5,
-    minWidth: 180,
-    renderCell: ({ row }) => <Probabilidad p={row.p1} activa={row.a1} />,
+    field: "sit",
+    headerName: "Canal sem.",
+    description:
+      "Situación de la última semana frente al canal endémico (método del INS)",
+    flex: 1.1,
+    minWidth: 140,
+    // Orden por gravedad, no alfabético.
+    sortComparator: (a: string | null, b: string | null) => {
+      const g = (z: string | null) =>
+        z === "brote"
+          ? 3
+          : z === "alarma"
+            ? 2
+            : z === "esperado"
+              ? 1
+              : z
+                ? 0
+                : -1;
+      return g(a) - g(b);
+    },
+    renderCell: ({ row }) => (
+      <Stack direction="row" alignItems="center" spacing={0.75} height={1}>
+        <Box
+          width={10}
+          height={10}
+          flexShrink={0}
+          borderRadius={0.5}
+          bgcolor={row.sit ? CANAL[row.sit].color : "grey.400"}
+        />
+        <Typography variant="body2" fontWeight={500}>
+          {row.sit ? CANAL[row.sit].corto : "—"}
+        </Typography>
+      </Stack>
+    ),
   },
   {
     field: "p4",

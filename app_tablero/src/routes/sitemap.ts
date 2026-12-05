@@ -19,7 +19,7 @@ export interface MenuItem {
   items?: SubMenuItem[];
 }
 
-// Secciones del tablero (enlaces dentro de la misma página).
+// Una sola página: todo el tablero vive en el inicio.
 const sitemap: MenuItem[] = [
   {
     id: 1,
@@ -27,25 +27,6 @@ const sitemap: MenuItem[] = [
     path: rootPaths.root,
     icon: "ic:round-home",
     active: true,
-  },
-  { id: 2, subheader: "Mapa y detalle", path: "#mapa", icon: "ic:round-map" },
-  {
-    id: 3,
-    subheader: "Todas las entidades",
-    path: "#tabla",
-    icon: "ic:round-table-rows",
-  },
-  {
-    id: 4,
-    subheader: "Mayor riesgo",
-    path: "#ranking",
-    icon: "ic:round-bar-chart",
-  },
-  {
-    id: 5,
-    subheader: "Desempeño del modelo",
-    path: "#desempeno",
-    icon: "ic:round-fact-check",
   },
 ];
 
