@@ -1,0 +1,6 @@
+﻿grupo,n,caracteristicas
+1,3,"oni_trimestre_hace_2m, oni_trimestre_hace_5m, sen_semana"
+2,2,"incidencia_media_4, incidencia_t_100k"
+3,8,"casos_lag1, casos_lag2, casos_lag3, casos_lag4, casos_lag8, casos_media_4, casos_media_8, casos_t"
+4,5,"nasa_hum_lag1, nasa_hum_lag4, nasa_hum_lag8, nasa_hum_media_1a4, nasa_hum_media_5a8"
+5,11,"elevacion_cabecera_m, nasa_qt_lag1, nasa_qt_lag4, nasa_qt_lag8, nasa_qt_media_1a4, nasa_qt_media_5a8, nasa_temp_lag1, nasa_temp_lag4, nasa_temp_lag8, nasa_temp_media_1a4, nasa_temp_media_5a8"
