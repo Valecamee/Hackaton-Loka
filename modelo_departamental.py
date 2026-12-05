@@ -87,7 +87,12 @@ def reloj(msg):
 # ## 1. Datos y verificación de que no hay fuga de información
 
 # %%
-g = pd.read_parquet(RUTA_DATOS)
+if RUTA_DATOS.exists():
+    g = pd.read_parquet(RUTA_DATOS)
+else:  # base del equipo: dengue.db (vista_gold = el mismo gold corregido)
+    import sqlite3
+    with sqlite3.connect(CARPETA / 'dengue.db') as con:
+        g = pd.read_sql('SELECT * FROM vista_gold', con)
 g['entidad_id'] = g['entidad_id'].astype(str)
 g = g.sort_values(['entidad_id', 'semana_id']).reset_index(drop=True)
 semanas = np.sort(g['semana_id'].unique())
