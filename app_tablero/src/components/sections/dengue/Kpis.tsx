@@ -1,44 +1,17 @@
-import Grid from "@mui/material/Grid";
+import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import IconifyIcon from "components/base/IconifyIcon";
 import { tablero, departamentos, num, pct } from "data/tablero";
 
-interface KpiProps {
+interface Cifra {
   titulo: string;
   valor: string;
+  de?: string; // "de 32": se escribe pequeño junto a la cifra
   detalle: string;
-  icono: string;
 }
 
-const Kpi = ({ titulo, valor, detalle, icono }: KpiProps) => (
-  <Paper sx={{ px: 2.5, py: 1.5, height: 1, minHeight: 100 }}>
-    <Stack alignItems="center" spacing={1.75} height={1}>
-      <Stack
-        alignItems="center"
-        justifyContent="center"
-        height={52}
-        width={52}
-        flexShrink={0}
-        bgcolor="grey.200"
-        borderRadius="50%"
-      >
-        <IconifyIcon icon={icono} color="primary.main" fontSize="h4.fontSize" />
-      </Stack>
-      <div>
-        <Typography variant="body2" color="text.secondary">
-          {titulo}
-        </Typography>
-        <Typography variant="h4">{valor}</Typography>
-        <Typography variant="caption" color="text.secondary" fontWeight={400}>
-          {detalle}
-        </Typography>
-      </div>
-    </Stack>
-  </Paper>
-);
-
+// Una sola franja de cifras: sin íconos decorativos ni tarjetas sueltas. La primera es la que
+// importa (cuántos departamentos entran en alerta) y lleva más peso; las demás la acompañan.
 const Kpis = () => {
   const n = departamentos.length;
   const a4 = departamentos.filter((e) => e.a4).length;
@@ -50,53 +23,99 @@ const Kpis = () => {
     (e) => e.semaforo === "control de referencia insuficiente",
   ).length;
 
-  const kpis: KpiProps[] = [
-    {
-      titulo: "Semana epidemiológica",
-      valor: `${tablero.num_semana} de ${tablero.anio}`,
-      detalle: `${tablero.fecha} – ${tablero.fecha_fin}`,
-      icono: "ic:round-calendar-month",
-    },
+  const cifras: Cifra[] = [
     {
       titulo: "En alerta, próximas 4 semanas",
-      valor: `${a4} de ${n}`,
-      detalle: `departamentos con probabilidad ≥ ${pct(tablero.umbral_alerta.alerta_4sem)}`,
-      icono: "ic:round-notifications-active",
+      valor: `${a4}`,
+      de: `de ${n} departamentos`,
+      detalle: `probabilidad ≥ ${pct(tablero.umbral_alerta.alerta_4sem)}`,
     },
     {
       titulo: "En alerta, próxima semana",
-      valor: `${a1} de ${n}`,
-      detalle: `departamentos con probabilidad ≥ ${pct(tablero.umbral_alerta.alerta_1sem)}`,
-      icono: "ic:round-warning-amber",
+      valor: `${a1}`,
+      de: `de ${n}`,
+      detalle: `probabilidad ≥ ${pct(tablero.umbral_alerta.alerta_1sem)}`,
     },
     {
-      titulo: "Casos en la última semana",
+      titulo: `Casos, semana ${tablero.num_semana}`,
       valor: num(casos),
-      detalle: `suma de los ${n} departamentos, sin distritos`,
-      icono: "ic:round-people-alt",
+      detalle: `${n} departamentos, sin distritos`,
     },
     {
       titulo: "Casos esperados, 4 semanas",
       valor: num(pron4),
       detalle: `${conPron.length} departamentos con pronóstico`,
-      icono: "ic:round-trending-up",
     },
     {
       titulo: "Control vectorial insuficiente",
-      valor: `${insuf} de ${n}`,
-      detalle: "según el índice Q(T) y la temperatura",
-      icono: "ic:round-pest-control",
+      valor: `${insuf}`,
+      de: `de ${n}`,
+      detalle: "según Q(T) y la temperatura",
     },
   ];
 
   return (
-    <Grid container spacing={2.5}>
-      {kpis.map((k) => (
-        <Grid key={k.titulo} size={{ xs: 12, sm: 6, md: 4, xl: 2 }}>
-          <Kpi {...k} />
-        </Grid>
-      ))}
-    </Grid>
+    <Paper sx={{ p: 0, overflow: "hidden" }}>
+      <Box
+        component="dl"
+        display="grid"
+        gridTemplateColumns={{
+          xs: "repeat(2, minmax(0, 1fr))",
+          md: "1.4fr repeat(4, minmax(0, 1fr))",
+        }}
+        // Las líneas entre celdas son el fondo que asoma por el espacio de 1 px.
+        gap="1px"
+        bgcolor="grey.300"
+      >
+        {cifras.map((c, i) => (
+          <Box
+            key={c.titulo}
+            bgcolor="common.white"
+            px={{ xs: 2, sm: 2.5 }}
+            py={{ xs: 1.75, sm: 2.25 }}
+            gridColumn={{ xs: i === 0 ? "1 / -1" : "auto", md: "auto" }}
+          >
+            <Typography component="dt" variant="caption" color="text.secondary">
+              {c.titulo}
+            </Typography>
+            <Box component="dd" mt={0.5}>
+              <Typography
+                component="span"
+                fontWeight={600}
+                letterSpacing="-0.025em"
+                lineHeight={1.1}
+                fontSize={
+                  i === 0
+                    ? { xs: "2.25rem", sm: "2.5rem" }
+                    : { xs: "1.5rem", sm: "1.75rem" }
+                }
+                sx={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                {c.valor}
+              </Typography>
+              {c.de && (
+                <Typography
+                  component="span"
+                  variant="body2"
+                  color="text.secondary"
+                  ml={0.75}
+                >
+                  {c.de}
+                </Typography>
+              )}
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                component="p"
+                mt={0.25}
+              >
+                {c.detalle}
+              </Typography>
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    </Paper>
   );
 };
 

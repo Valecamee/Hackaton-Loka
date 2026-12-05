@@ -6,7 +6,7 @@ const DataGrid: Components<Omit<Theme, "components">>["MuiDataGrid"] = {
     root: ({ theme }) => ({
       border: "none",
       borderRadius: "0 !important",
-      "--DataGrid-rowBorderColor": theme.palette.common.white,
+      "--DataGrid-rowBorderColor": theme.palette.grey[300],
       "&:hover, &:focus": {
         "*::-webkit-scrollbar, *::-webkit-scrollbar-thumb": {
           visibility: "visible",
@@ -24,9 +24,9 @@ const DataGrid: Components<Omit<Theme, "components">>["MuiDataGrid"] = {
     },
     cell: ({ theme }) => ({
       padding: 0,
-      color: theme.palette.primary.darker,
+      color: theme.palette.text.primary,
       fontSize: theme.typography.body2.fontSize,
-      fontWeight: 600,
+      fontWeight: 500,
       "&:focus-within": {
         outline: "none !important",
       },

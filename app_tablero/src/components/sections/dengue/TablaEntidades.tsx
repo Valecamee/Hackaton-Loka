@@ -5,23 +5,47 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import InputAdornment from "@mui/material/InputAdornment";
-import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
-import LinearProgress, { linearProgressClasses } from "@mui/material/LinearProgress";
+import LinearProgress, {
+  linearProgressClasses,
+} from "@mui/material/LinearProgress";
 import { DataGrid, GridColDef, useGridApiRef } from "@mui/x-data-grid";
 import IconifyIcon from "components/base/IconifyIcon";
+import Segmentado from "components/base/Segmentado";
 import DataGridFooter from "components/common/DataGridFooter";
-import { entidades, Entidad, SEMAFORO, num, pct, dec, OBSERVADO } from "data/tablero";
+import {
+  entidades,
+  Entidad,
+  SEMAFORO,
+  num,
+  pct,
+  dec,
+  OBSERVADO,
+} from "data/tablero";
 
+// Una campana en cada fila era ruido. La alerta activa se marca con un punto rojo (forma, no
+// solo color) y la cifra en negrita; la barra en gris cuando no hay alerta.
 const Probabilidad = ({ p, activa }: { p: number; activa: boolean }) => (
-  <Stack alignItems="center" spacing={1} height={1} width={1} pr={2}>
-    <IconifyIcon
-      icon={activa ? "ic:round-notifications-active" : "ic:round-notifications-none"}
-      sx={{ color: activa ? "#dc3c3d" : "grey.700", flexShrink: 0 }}
-      fontSize="body1.fontSize"
-      aria-label={activa ? "Alerta activada" : "Sin alerta"}
+  <Stack
+    alignItems="center"
+    spacing={1}
+    height={1}
+    width={1}
+    pr={2}
+    aria-label={`${pct(p)}, ${activa ? "alerta activada" : "sin alerta"}`}
+  >
+    <Box
+      width={7}
+      height={7}
+      flexShrink={0}
+      borderRadius="50%"
+      bgcolor={activa ? "#dc3c3d" : "transparent"}
     />
-    <Typography variant="body2" fontWeight={700} minWidth={38}>
+    <Typography
+      variant="body2"
+      fontWeight={activa ? 700 : 500}
+      color={activa ? "text.primary" : "text.secondary"}
+      minWidth={38}
+    >
       {pct(p)}
     </Typography>
     <LinearProgress
@@ -29,10 +53,13 @@ const Probabilidad = ({ p, activa }: { p: number; activa: boolean }) => (
       value={p * 100}
       sx={{
         width: 1,
-        height: 6,
-        borderRadius: 10,
-        bgcolor: "neutral.light",
-        [`& .${linearProgressClasses.bar}`]: { borderRadius: 10, bgcolor: OBSERVADO },
+        height: 4,
+        borderRadius: 2,
+        bgcolor: "grey.300",
+        [`& .${linearProgressClasses.bar}`]: {
+          borderRadius: 2,
+          bgcolor: activa ? OBSERVADO : "grey.600",
+        },
       }}
     />
   </Stack>
@@ -49,7 +76,12 @@ const columnas: GridColDef<Entidad>[] = [
         <Typography variant="body2" fontWeight={700} lineHeight={1.3}>
           {row.nombre}
         </Typography>
-        <Typography variant="caption" color="text.secondary" fontWeight={400} lineHeight={1.2}>
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          fontWeight={400}
+          lineHeight={1.2}
+        >
           {row.tipo === "departamento" ? "Departamento" : "Distrito"}
         </Typography>
       </Stack>
@@ -57,15 +89,17 @@ const columnas: GridColDef<Entidad>[] = [
   },
   {
     field: "casos",
-    headerName: "Casos últ. sem.",
+    headerName: "Casos sem.",
+    description: "Casos en la última semana publicada",
     type: "number",
     flex: 1,
-    minWidth: 110,
+    minWidth: 120,
     valueFormatter: (v: number | null) => num(v),
   },
   {
     field: "suma4",
-    headerName: "Esperados 4 sem.",
+    headerName: "Esperados",
+    description: "Casos esperados en las próximas 4 semanas",
     type: "number",
     flex: 1,
     minWidth: 120,
@@ -103,7 +137,11 @@ const columnas: GridColDef<Entidad>[] = [
       const s = SEMAFORO[row.semaforo];
       return (
         <Stack alignItems="center" spacing={0.75} height={1}>
-          <IconifyIcon icon={s.icono} sx={{ color: s.color }} fontSize="h6.fontSize" />
+          <IconifyIcon
+            icon={s.icono}
+            sx={{ color: s.color }}
+            fontSize="h6.fontSize"
+          />
           <Typography variant="body2" fontWeight={600}>
             {s.corto}
           </Typography>
@@ -129,7 +167,9 @@ const TablaEntidades = ({ seleccion, onSeleccion }: TablaProps) => {
     apiRef.current?.setQuickFilterValues(busqueda.split(/\s+/).filter(Boolean));
   }, [busqueda, apiRef]);
 
-  const filas = entidades.filter((e) => filtro === "todas" || e.tipo === filtro);
+  const filas = entidades.filter(
+    (e) => filtro === "todas" || e.tipo === filtro,
+  );
 
   return (
     <Paper sx={{ px: 0 }}>
@@ -143,26 +183,21 @@ const TablaEntidades = ({ seleccion, onSeleccion }: TablaProps) => {
         <div>
           <Typography variant="h5">Todas las entidades</Typography>
           <Typography variant="body2" color="text.secondary">
-            Ordena por cualquier columna; haz clic en una fila para ver su detalle.
+            Ordena por cualquier columna; haz clic en una fila para ver su
+            detalle.
           </Typography>
         </div>
         <Stack spacing={1.5} alignItems="center" flexWrap="wrap">
-          <ToggleButtonGroup
-            size="small"
-            exclusive
-            value={filtro}
-            onChange={(_, v: Filtro | null) => v && setFiltro(v)}
-          >
-            <ToggleButton value="departamento" sx={{ textTransform: "none" }}>
-              Departamentos
-            </ToggleButton>
-            <ToggleButton value="distrito" sx={{ textTransform: "none" }}>
-              Distritos
-            </ToggleButton>
-            <ToggleButton value="todas" sx={{ textTransform: "none" }}>
-              Todas
-            </ToggleButton>
-          </ToggleButtonGroup>
+          <Segmentado
+            etiqueta="Qué entidades mostrar"
+            valor={filtro}
+            onChange={setFiltro}
+            opciones={[
+              { valor: "departamento", texto: "Departamentos" },
+              { valor: "distrito", texto: "Distritos" },
+              { valor: "todas", texto: "Todas" },
+            ]}
+          />
           <TextField
             variant="filled"
             size="small"
@@ -203,8 +238,15 @@ const TablaEntidades = ({ seleccion, onSeleccion }: TablaProps) => {
           sx={{
             "& .MuiDataGrid-row": { cursor: "pointer" },
             "& .MuiDataGrid-cell, & .MuiDataGrid-columnHeader": { px: 1.5 },
-            "& .MuiDataGrid-row.Mui-selected": { bgcolor: "grey.200" },
-            "& .MuiDataGrid-row:hover": { bgcolor: "grey.100" },
+            "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row.Mui-selected:hover":
+              {
+                bgcolor: "grey.200",
+                boxShadow: (t) => `inset 2px 0 0 ${t.palette.text.primary}`,
+              },
+            "& .MuiDataGrid-row:active": { bgcolor: "grey.300" },
+            "@media (hover: hover) and (pointer: fine)": {
+              "& .MuiDataGrid-row:hover": { bgcolor: "grey.100" },
+            },
           }}
         />
       </Box>

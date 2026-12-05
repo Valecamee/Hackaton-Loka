@@ -5,10 +5,12 @@ import customShadows from "theme/shadows";
 const Paper: Components<Omit<Theme, "components">>["MuiPaper"] = {
   styleOverrides: {
     root: ({ theme }) => ({
-      padding: theme.spacing(3.5),
+      padding: theme.spacing(3),
+      [theme.breakpoints.down("sm")]: { padding: theme.spacing(2.25) },
       backgroundColor: theme.palette.common.white,
-      borderRadius: Number(theme.shape.borderRadius) * 5,
-      boxShadow: "none",
+      borderRadius: Number(theme.shape.borderRadius) * 3,
+      // Un filo de 1 px en vez de sombra: la tarjeta se separa del papel sin flotar.
+      boxShadow: `0 0 0 1px ${theme.palette.grey[300]}`,
 
       [`&.${menuClasses.paper}`]: {
         padding: 0,

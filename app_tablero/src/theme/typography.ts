@@ -9,27 +9,33 @@ const typography: TypographyVariantsOptions = {
   fontFamily: fontFamily.DMSans,
   h1: {
     fontSize: "3rem",
-    fontWeight: 700,
+    fontWeight: 600,
+    letterSpacing: "-0.015em",
   },
   h2: {
     fontSize: "2.125rem",
-    fontWeight: 700,
+    fontWeight: 600,
+    letterSpacing: "-0.015em",
   },
   h3: {
     fontSize: "1.75rem",
-    fontWeight: 700,
+    fontWeight: 600,
+    letterSpacing: "-0.015em",
   },
   h4: {
     fontSize: "1.5rem",
-    fontWeight: 700,
+    fontWeight: 600,
+    letterSpacing: "-0.015em",
   },
   h5: {
     fontSize: "1.25rem",
-    fontWeight: 700,
+    fontWeight: 600,
+    letterSpacing: "-0.015em",
   },
   h6: {
     fontSize: "1.125rem",
-    fontWeight: 700,
+    fontWeight: 600,
+    letterSpacing: "-0.015em",
   },
   subtitle1: {
     fontSize: "1rem",
@@ -49,7 +55,8 @@ const typography: TypographyVariantsOptions = {
   },
   caption: {
     fontSize: "0.75rem",
-    fontWeight: 600,
+    fontWeight: 500,
+    lineHeight: 1.5,
   },
   button: {
     fontSize: "1rem",

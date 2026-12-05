@@ -41,12 +41,22 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
     const umbral = [...serie.map((p) => p.u), ...vacio(pron.length)];
     // El pronóstico arranca en la última semana observada para que la línea sea continua.
     const pronostico = tienePron
-      ? [...vacio(nObs - 1), { value: ultimo, symbol: "none" }, ...pron.map((p) => p.y)]
+      ? [
+          ...vacio(nObs - 1),
+          { value: ultimo, symbol: "none" },
+          ...pron.map((p) => p.y),
+        ]
       : vacio(fechas.length);
     const banda = (lo: "lo80" | "lo95", hi: "hi80" | "hi95") => ({
-      base: tienePron ? [...vacio(nObs - 1), ultimo, ...pron.map((p) => p[lo])] : [],
+      base: tienePron
+        ? [...vacio(nObs - 1), ultimo, ...pron.map((p) => p[lo])]
+        : [],
       ancho: tienePron
-        ? [...vacio(nObs - 1), 0, ...pron.map((p) => (p[hi] ?? 0) - (p[lo] ?? 0))]
+        ? [
+            ...vacio(nObs - 1),
+            0,
+            ...pron.map((p) => (p[hi] ?? 0) - (p[lo] ?? 0)),
+          ]
         : [],
     });
     const b95 = banda("lo95", "hi95");
@@ -83,29 +93,36 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
     ];
 
     return {
-      grid: { top: 40, bottom: 30, left: 50, right: 16 },
+      animation: false,
+      grid: { top: 44, bottom: 28, left: 44, right: 12 },
       legend: {
         top: 0,
         left: 0,
         itemWidth: 18,
         itemHeight: 10,
         textStyle: { color: texto, fontFamily: theme.typography.fontFamily },
-        data: ["Observado", "Pronóstico", "Intervalo 80 %", "Intervalo 95 %", "Umbral de alerta (p90)"],
+        data: ["Observado", "Pronóstico", "IC 80 %", "IC 95 %", "Umbral"],
       },
       tooltip: {
         trigger: "axis",
+        transitionDuration: 0,
         axisPointer: { type: "line", lineStyle: { color: gris } },
         backgroundColor: theme.palette.text.primary,
         borderWidth: 0,
         padding: [10, 14],
-        textStyle: { color: "#fff", fontFamily: theme.typography.fontFamily, fontSize: 12 },
+        textStyle: {
+          color: "#fff",
+          fontFamily: theme.typography.fontFamily,
+          fontSize: 12,
+        },
         extraCssText: "border-radius: 10px; box-shadow: none; line-height: 1.6",
         formatter: (ps: { dataIndex: number }[]) => {
           const i = ps[0].dataIndex;
           const lineas = [`<b>Semana del ${fechaCorta(fechas[i])}</b>`];
           if (i < nObs) {
             lineas.push(`Casos observados: <b>${num(serie[i].y)}</b>`);
-            if (serie[i].u !== null) lineas.push(`Umbral de alerta: ${num(Math.round(serie[i].u!))}`);
+            if (serie[i].u !== null)
+              lineas.push(`Umbral de alerta: ${num(Math.round(serie[i].u!))}`);
           } else {
             const p = pron[i - nObs];
             lineas.push(`Pronóstico (${p.h} sem.): <b>${num(p.y)}</b>`);
@@ -124,7 +141,7 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
         axisLabel: {
           color: texto,
           fontSize: 11,
-          interval: (i: number) => i % 8 === 0,
+          interval: (i: number) => i % 13 === 0,
           formatter: (f: string) => fechaCorta(f),
         },
       },
@@ -135,10 +152,10 @@ const SerieChart = ({ entidad, sx }: SerieChartProps) => {
         axisLabel: { color: texto, fontSize: 11 },
       },
       series: [
-        ...bandaSeries("Intervalo 95 %", b95, 0.15),
-        ...bandaSeries("Intervalo 80 %", b80, 0.25),
+        ...bandaSeries("IC 95 %", b95, 0.15),
+        ...bandaSeries("IC 80 %", b80, 0.25),
         {
-          name: "Umbral de alerta (p90)",
+          name: "Umbral",
           type: "line",
           data: umbral,
           symbol: "none",

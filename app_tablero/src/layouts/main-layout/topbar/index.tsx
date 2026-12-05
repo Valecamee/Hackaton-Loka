@@ -47,21 +47,32 @@ const Topbar = ({ isClosing, mobileOpen, setMobileOpen }: TopbarProps) => {
           <Marca />
         </Box>
         <div>
-          <Typography variant="body2" color="text.secondary" fontWeight={500}>
+          <Typography variant="body2" color="text.secondary">
             Pronóstico para secretarías de salud
           </Typography>
-          <Typography variant="h3" fontSize={{ xs: "1.35rem", md: "1.75rem" }}>
+          <Typography
+            component="h1"
+            variant="h3"
+            fontSize={{ xs: "1.35rem", md: "1.75rem" }}
+          >
             Alerta temprana de dengue por departamento
           </Typography>
         </div>
       </Stack>
 
-      <Stack alignItems="center" spacing={1} bgcolor="common.white" px={2} py={1.25} borderRadius={5}>
-        <IconifyIcon icon="ic:round-update" color="primary.main" fontSize="h6.fontSize" />
-        <Typography variant="body2" fontWeight={600} color="text.primary">
-          Datos hasta la semana {tablero.num_semana} · {tablero.fecha} – {tablero.fecha_fin}
-        </Typography>
-      </Stack>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        textAlign={{ xs: "left", md: "right" }}
+        lineHeight={1.45}
+      >
+        Datos hasta la{" "}
+        <Box component="b" color="text.primary" fontWeight={600}>
+          semana {tablero.num_semana} de {tablero.anio}
+        </Box>
+        <br />
+        {tablero.fecha} – {tablero.fecha_fin}
+      </Typography>
     </Stack>
   );
 };

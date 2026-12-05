@@ -9,7 +9,7 @@ const MainLayout = ({ children }: PropsWithChildren) => {
   const [isClosing, setIsClosing] = useState(false);
 
   return (
-    <Stack width={1} minHeight="100vh">
+    <Stack width={1} minHeight="100dvh">
       <Sidebar
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
@@ -18,7 +18,7 @@ const MainLayout = ({ children }: PropsWithChildren) => {
       <Stack
         component="main"
         direction="column"
-        px={3.5}
+        px={{ xs: 2, sm: 3.5 }}
         flexGrow={1}
         width={{ xs: 1, lg: "calc(100% - 290px)" }}
       >

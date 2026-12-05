@@ -98,7 +98,7 @@ export const coordenadasDistritos: Record<string, [number, number]> = {
 // ---------------------------------------------------------------- colores
 // Rampa secuencial azul (un solo tono, claro → oscuro) para magnitudes.
 export const RAMPA = ["#cce3fd", "#84b9f3", "#338ced", "#2370cd", "#0e3d7e"];
-export const SIN_DATOS = "#E9EDF7";
+export const SIN_DATOS = "#E4E3DD";
 export const OBSERVADO = "#257de0";
 export const PRONOSTICO = "#f47230";
 
@@ -120,7 +120,7 @@ export const SEMAFORO: Record<
     largo: "El control de referencia alcanzaría",
   },
   "fuera del rango del paper": {
-    color: "#A3AED0",
+    color: "#8E8D86",
     icono: "ic:round-remove-circle",
     corto: "Fuera de rango",
     largo: "Temperatura fuera del rango medido en el paper (19–29,8 °C)",
@@ -188,7 +188,9 @@ export const colorMetrica = (e: Entidad | undefined, m: Metrica): string => {
   const v = valorMetrica(e, m);
   if (v === null) return SIN_DATOS;
   const clases = METRICAS[m].clases!;
-  return (clases.find((c) => v >= c.desde && v < c.hasta) ?? clases[clases.length - 1]).color;
+  return (
+    clases.find((c) => v >= c.desde && v < c.hasta) ?? clases[clases.length - 1]
+  ).color;
 };
 
 // ---------------------------------------------------------------- formatos
@@ -200,9 +202,25 @@ export const pct = (x: number | null | undefined) =>
 export const dec = (x: number | null | undefined, d = 1) =>
   x === null || x === undefined
     ? "—"
-    : x.toLocaleString("es-CO", { minimumFractionDigits: d, maximumFractionDigits: d });
+    : x.toLocaleString("es-CO", {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d,
+      });
 
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const MESES = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
 export const fechaCorta = (iso: string) => {
   const [, m, d] = iso.split("-");
   return `${Number(d)} ${MESES[Number(m) - 1]}`;

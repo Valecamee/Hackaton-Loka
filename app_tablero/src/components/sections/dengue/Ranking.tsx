@@ -4,12 +4,22 @@ import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material";
 import * as echarts from "echarts/core";
 import { BarChart } from "echarts/charts";
-import { GridComponent, TooltipComponent, MarkLineComponent } from "echarts/components";
+import {
+  GridComponent,
+  TooltipComponent,
+  MarkLineComponent,
+} from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import ReactEchart from "components/base/ReactEchart";
 import { tablero, departamentos, OBSERVADO, pct, num } from "data/tablero";
 
-echarts.use([BarChart, GridComponent, TooltipComponent, MarkLineComponent, CanvasRenderer]);
+echarts.use([
+  BarChart,
+  GridComponent,
+  TooltipComponent,
+  MarkLineComponent,
+  CanvasRenderer,
+]);
 
 const N = 12;
 
@@ -22,7 +32,11 @@ const Ranking = ({ seleccion, onSeleccion }: RankingProps) => {
   const theme = useTheme();
   // Los N departamentos con mayor probabilidad; el primero queda arriba.
   const top = useMemo(
-    () => [...departamentos].sort((a, b) => b.p4 - a.p4).slice(0, N).reverse(),
+    () =>
+      [...departamentos]
+        .sort((a, b) => b.p4 - a.p4)
+        .slice(0, N)
+        .reverse(),
     [],
   );
   const umbral = tablero.umbral_alerta.alerta_4sem;
@@ -30,13 +44,21 @@ const Ranking = ({ seleccion, onSeleccion }: RankingProps) => {
   const option = useMemo(() => {
     const texto = theme.palette.text.secondary;
     return {
+      animationDuration: 300,
+      animationEasing: "cubicOut",
+      animationDurationUpdate: 150,
       grid: { top: 28, bottom: 24, left: 8, right: 48, containLabel: true },
       tooltip: {
         trigger: "item",
+        transitionDuration: 0,
         backgroundColor: theme.palette.text.primary,
         borderWidth: 0,
         padding: [10, 14],
-        textStyle: { color: "#fff", fontFamily: theme.typography.fontFamily, fontSize: 12 },
+        textStyle: {
+          color: "#fff",
+          fontFamily: theme.typography.fontFamily,
+          fontSize: 12,
+        },
         extraCssText: "border-radius: 10px; box-shadow: none; line-height: 1.6",
         formatter: (p: { dataIndex: number }) => {
           const e = top[p.dataIndex];
@@ -48,7 +70,11 @@ const Ranking = ({ seleccion, onSeleccion }: RankingProps) => {
         min: 0,
         max: 1,
         splitLine: { lineStyle: { color: theme.palette.grey[300] } },
-        axisLabel: { color: texto, fontSize: 11, formatter: (v: number) => `${v * 100} %` },
+        axisLabel: {
+          color: texto,
+          fontSize: 11,
+          formatter: (v: number) => `${v * 100} %`,
+        },
       },
       yAxis: {
         type: "category",
@@ -71,7 +97,10 @@ const Ranking = ({ seleccion, onSeleccion }: RankingProps) => {
             itemStyle: {
               color: OBSERVADO,
               borderRadius: [0, 4, 4, 0],
-              opacity: seleccion === e.id || !top.some((t) => t.id === seleccion) ? 1 : 0.55,
+              opacity:
+                seleccion === e.id || !top.some((t) => t.id === seleccion)
+                  ? 1
+                  : 0.55,
             },
           })),
           label: {
@@ -102,13 +131,15 @@ const Ranking = ({ seleccion, onSeleccion }: RankingProps) => {
     <Paper sx={{ height: 1 }}>
       <Typography variant="h5">Departamentos con mayor riesgo</Typography>
       <Typography variant="body2" color="text.secondary">
-        Probabilidad de superar el umbral en las próximas 4 semanas. Por encima de la línea se
-        activa la alerta.
+        Probabilidad de superar el umbral en las próximas 4 semanas. Por encima
+        de la línea se activa la alerta.
       </Typography>
       <ReactEchart
         echarts={echarts}
         option={option}
-        onEvents={{ click: (p: { dataIndex: number }) => onSeleccion(top[p.dataIndex].id) }}
+        onEvents={{
+          click: (p: { dataIndex: number }) => onSeleccion(top[p.dataIndex].id),
+        }}
         sx={{ height: "380px !important", width: 1, mt: 1 }}
       />
     </Paper>

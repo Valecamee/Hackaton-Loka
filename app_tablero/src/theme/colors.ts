@@ -1,13 +1,20 @@
+// Neutros con un punto cálido (papel), sin el lavanda de la plantilla. El color queda para los datos.
 export const grey = {
-  100: "#FAFCFE", // from white
-  200: "#F4F7FE", // from white
-  300: "#EFF4FB", // from white
-  400: "#E9EDF7", // from white
-  500: "#E0E5F2", // existing gray 100
-  600: "#C7D0E0",
-  700: "#A3AED0", // existing gray 500
-  800: "#8B97B8",
-  900: "#707EAE", // existing gray 900
+  100: "#FAFAF8",
+  200: "#F3F3EF", // fondo de página y de controles
+  300: "#E8E7E1", // bordes y líneas de rejilla
+  400: "#DDDCD5",
+  500: "#CDCCC4",
+  600: "#B3B2AA",
+  700: "#8E8D86",
+  800: "#6C6B65",
+  900: "#55544F",
+};
+
+// Tinta: texto y trazos de la interfaz.
+export const tinta = {
+  600: "#5F5E58", // texto secundario: 6,3:1 sobre blanco
+  900: "#1B1C1A", // texto principal, selección, foco
 };
 
 // export const white = {

@@ -1,14 +1,5 @@
 import { PaletteColorOptions, PaletteOptions } from "@mui/material/styles";
-import {
-  grey,
-  red,
-  green,
-  blue,
-  yellow,
-  skyblue,
-  purple,
-  indigo,
-} from "./colors";
+import { grey, red, green, blue, yellow, skyblue, tinta } from "./colors";
 
 declare module "@mui/material/styles" {
   interface PaletteOptions {
@@ -61,13 +52,16 @@ const palette: PaletteOptions = {
     dark: grey[700],
     darker: grey[900],
   },
+  // La interfaz es tinta sobre papel: lo "primario" es el negro, no un morado de marca.
   primary: {
-    light: purple[300],
-    main: purple[500],
+    light: grey[800],
+    main: tinta[900],
+    dark: "#000000",
+    darker: tinta[900],
   },
   secondary: {
-    light: indigo[300],
-    main: indigo[500],
+    light: grey[700],
+    main: grey[900],
   },
   // secondary: {
   //   light: skyblue[300],
@@ -99,14 +93,15 @@ const palette: PaletteOptions = {
     dark: red[900],
   },
   text: {
-    primary: indigo[500],
-    secondary: grey[700],
-    disabled: grey[500],
+    primary: tinta[900],
+    secondary: tinta[600],
+    disabled: grey[700],
   },
+  divider: grey[300],
   gradients: {
     primary: {
-      main: purple[500],
-      state: indigo[300],
+      main: tinta[900],
+      state: tinta[900],
     },
     secondary: {
       main: blue[500],

@@ -59,7 +59,11 @@ const router = createBrowserRouter(
       ],
     },
   ],
-  { basename: import.meta.env.BASE_URL.startsWith("/") ? import.meta.env.BASE_URL : "/" },
+  {
+    basename: import.meta.env.BASE_URL.startsWith("/")
+      ? import.meta.env.BASE_URL
+      : "/",
+  },
 );
 
 export default router;

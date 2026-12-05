@@ -3,7 +3,7 @@ import type { Theme, Components } from "@mui/material/styles";
 const FilledInput: Components<Omit<Theme, "components">>["MuiFilledInput"] = {
   styleOverrides: {
     root: ({ theme }) => ({
-      borderRadius: Number(theme.shape.borderRadius) * 3.25,
+      borderRadius: Number(theme.shape.borderRadius) * 2,
     }),
     input: {
       padding: 0,
