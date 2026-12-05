@@ -1,0 +1,23 @@
+# Resultados: se generan al correr los notebooks, no se suben
+resultados/
+resultados_capas/
+resultados_tablero/
+pronostico_actual_por_departamento.csv
+
+# Claves y configuración local: nunca se suben
+.env
+*.env
+credenciales*
+*.key
+
+# Archivos de Python y Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
