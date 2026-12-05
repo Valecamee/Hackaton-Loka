@@ -53,3 +53,19 @@ Se emparejaron a mano, uno por uno (la lista está en `scripts/camas_reps.py`). 
 - `diccionario_columnas_nuevas.csv`: descripción, fuente y vacíos de cada columna nueva.
 - `cobertura_ideam_por_entidad.csv`: porcentaje de semanas con dato IDEAM por entidad.
 - `scripts/gold_corregido.py` y `scripts/camas_reps.py`: el proceso completo, con sus comprobaciones.
+
+## Base SQL (`dengue.db`)
+
+`dengue.db` es una base SQLite con los mismos datos del CSV corregido. No hay que instalar nada: Python trae `sqlite3`, y también se abre con DB Browser for SQLite o DBeaver.
+
+- `entidades`: una fila por entidad territorial (nombre, tipo, distrito, latitud, longitud, elevación).
+- `dengue_semanal`: una fila por entidad y semana (llave `entidad_id` + `semana_id`).
+- `vista_gold`: une las dos y devuelve el CSV corregido tal cual, con sus 93 columnas.
+
+```python
+import sqlite3, pandas as pd
+con = sqlite3.connect('dengue.db')
+train = pd.read_sql("SELECT * FROM vista_gold WHERE particion = 'train'", con)
+```
+
+**Si cambia el CSV, hay que regenerar la base** con `python scripts/crear_base_sql.py` y subir el CSV y `dengue.db` en el mismo commit, para que no queden distintos. El script comprueba que la base sea idéntica al CSV antes de terminar.
