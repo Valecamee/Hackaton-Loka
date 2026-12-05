@@ -1,0 +1,104 @@
+columna,descripcion,vacios_%,desde
+entidad_id,"Código DIVIPOLA de la entidad territorial (departamento o distrito), como texto.",0.0,2007
+entidad_territorial,Nombre de la entidad.,0.0,2007
+tipo,departamento o distrito.,0.0,2007
+anio_epi,Año epidemiológico.,0.0,2007
+semana_epi,"Semana epidemiológica (1 a 52 o 53), domingo a sábado.",0.0,2007
+semana_id,Año y semana (AAAASS).,0.0,2007
+fecha_inicio,Domingo en que empieza la semana.,0.0,2007
+particion,"historico (2007-2021), train (2022-2023), validacion_2024, test_2025, provisional_2026.",0.0,2007
+apto_t1,"1 si la fila sirve para entrenar o evaluar el objetivo a 1 semana: hay casos, rezago de 8 semanas, objetivo conocido en el mismo año y no es 2026.",0.0,2007
+apto_4sem,Igual que apto_t1 para los objetivos a 4 semanas.,0.0,2007
+apto_alerta_t1,Igual para la alerta a 1 semana.,0.0,2007
+apto_alerta_4sem,Igual para la alerta a 4 semanas.,0.0,2007
+casos_t,"Casos de dengue (evento 210) en la semana, por lugar de ocurrencia, sin registros descartados (ajuste 6 o D). 2007-2025 microdatos SIVIGILA; 2026 boletines INS.",0.3,2007
+casos_lag1,Casos de la semana anterior.,0.4,2007
+casos_lag2,Casos de hace 2 semanas.,0.5,2007
+casos_lag3,Casos de hace 3 semanas.,0.6,2007
+casos_lag4,Casos de hace 4 semanas.,0.7,2007
+casos_lag8,Casos de hace 8 semanas.,1.0,2007
+casos_lag52,Casos de hace 52 semanas.,5.0,2008
+casos_media_4,Promedio de casos de t-3 a t (incluye la semana actual).,1.2,2007
+casos_media_8,Promedio de casos de t-7 a t.,2.0,2007
+casos_desv_4,Desviación estándar (poblacional) de t-3 a t.,1.2,2007
+cambio_casos_t,casos_t menos casos_lag1.,0.6,2007
+incidencia_t_100k,Casos por 100.000 habitantes.,0.3,2007
+incidencia_media_4,Promedio de la incidencia de t-3 a t.,1.2,2007
+log_poblacion,Logaritmo de la población DANE del año.,0.0,2007
+sen_semana,"sen(2π(semana-1)/52,1775), estacionalidad.",0.0,2007
+cos_semana,"cos(2π(semana-1)/52,1775).",0.0,2007
+es_distrito,1 si es distrito.,0.0,2007
+latitud,Latitud ponderada por población (cabeceras).,0.0,2007
+longitud,Longitud ponderada por población.,0.0,2007
+elevacion_cabecera_m,"Elevación de las cabeceras, ponderada por población.",0.0,2007
+incidencia_3_entidades_cercanas_lag1,Incidencia de la semana anterior en las 3 entidades más cercanas (casos sumados sobre población sumada).,0.8,2007
+oni_trimestre_hace_2m,Índice ONI (El Niño) del trimestre que terminó 2 meses antes.,0.0,2007
+oni_trimestre_hace_5m,Índice ONI del trimestre que terminó 5 meses antes.,0.0,2007
+nasa_temp_lag1,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",75.5,2022
+nasa_temp_lag4,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",75.8,2022
+nasa_temp_lag8,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",76.2,2022
+nasa_temp_media_1a4,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",75.8,2022
+nasa_temp_media_5a8,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",76.2,2022
+nasa_hum_lag1,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",75.5,2022
+nasa_hum_lag4,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",75.8,2022
+nasa_hum_lag8,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",76.2,2022
+nasa_hum_media_1a4,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",75.8,2022
+nasa_hum_media_5a8,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",76.2,2022
+nasa_lluvia_lag1,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",75.5,2022
+nasa_lluvia_lag4,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",75.8,2022
+nasa_lluvia_lag8,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",76.2,2022
+nasa_lluvia_media_1a4,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",75.8,2022
+nasa_lluvia_media_5a8,"Clima NASA POWER del gold (rezagos y promedios de semanas anteriores). Solo desde 2022; vacío antes, sin imputar.",76.2,2022
+ideam_temp_lag1,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",81.9,2022
+ideam_temp_lag4,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",82.2,2022
+ideam_temp_lag8,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",82.5,2022
+ideam_temp_media_1a4,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",84.0,2022
+ideam_temp_media_5a8,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",84.3,2022
+ideam_hum_lag1,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",81.8,2022
+ideam_hum_lag4,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",82.1,2022
+ideam_hum_lag8,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",82.4,2022
+ideam_hum_media_1a4,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",83.7,2022
+ideam_hum_media_5a8,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",84.0,2022
+ideam_lluvia_lag1,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",92.0,2022
+ideam_lluvia_lag4,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",92.0,2022
+ideam_lluvia_lag8,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",92.1,2022
+ideam_lluvia_media_1a4,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",94.1,2022
+ideam_lluvia_media_5a8,"Clima IDEAM del gold, sin imputar. Solo desde 2022.",94.1,2022
+y_casos_t1,Objetivo: casos de la semana siguiente.,0.4,2007
+y_casos_acum_4sem,Objetivo: suma de casos de las 4 semanas siguientes.,1.3,2007
+y_casos_t4,Objetivo: casos dentro de 4 semanas.,0.7,2007
+umbral_p90_t1,Percentil 90 de los casos de las últimas 52 semanas (incluida t).,6.8,2007
+umbral_p90_4sem,Percentil 90 de las sumas de 4 semanas dentro de las últimas 52.,6.8,2007
+y_alerta_t1,Objetivo: 1 si los casos de la semana siguiente superan umbral_p90_t1.,6.9,2007
+y_alerta_4sem,Objetivo: 1 si el acumulado de 4 semanas supera umbral_p90_4sem.,7.2,2007
+nasa_qt_lag1,Número reproductivo básico del mosquito Q(T) del paper con la temperatura NASA de la semana anterior. Se calcula día a día y se promedia en la semana.,75.5,2022
+nasa_qt_lag4,Q(T) de hace 4 semanas.,75.8,2022
+nasa_qt_lag8,Q(T) de hace 8 semanas.,76.2,2022
+nasa_qt_media_1a4,Promedio de Q(T) de las semanas 1 a 4 anteriores.,75.8,2022
+nasa_qt_media_5a8,Promedio de Q(T) de las semanas 5 a 8 anteriores.,76.2,2022
+nasa_temp_lag1_fuera_rango_paper,"1 si la temperatura de la semana anterior está por fuera de 19 a 29,8 °C, el rango medido en el paper. En ese caso Q(T) usa el valor del borde, así que es una aproximación.",75.5,2022
+irca_anio_anterior,IRCA del año anterior. Solo desde 2023.,81.1,2023
+camas_por_100k,Camas REPS 2022 por 100.000 habitantes del año.,0.0,2007
+fuente_casos,Origen de casos_t.,0.0,2007
+casos_boletin_negativo,"1 si el boletín de 2026 dio un valor negativo para esa semana (reclasificación de casos). En esas filas casos_t se deja vacío, como estaba.",0.0,2007
+casos_publicado_boletin,"Valor tal como sale del boletín INS en 2026, incluidos los negativos. Vacío en 2022-2025.",95.6,2026
+ideam_temp_lag1_disponible,1 si hay temperatura IDEAM de la semana anterior. Los vacíos del IDEAM no se rellenan.,75.4,2022
+ideam_hum_lag1_disponible,1 si hay humedad IDEAM de la semana anterior.,75.4,2022
+ideam_lluvia_lag1_disponible,1 si hay lluvia IDEAM de la semana anterior.,75.4,2022
+fuente_nasa,Fuente de las variables del grupo.,75.4,2022
+fuente_ideam,Fuente de las variables del grupo.,75.4,2022
+fuente_qt,Fuente de las variables del grupo.,75.4,2022
+fuente_irca,Fuente de las variables del grupo.,81.1,2023
+fuente_camas,Fuente de las variables del grupo.,0.0,2007
+fuente_poblacion,Fuente de las variables del grupo.,0.0,2007
+fuente_oni,Fuente de las variables del grupo.,0.0,2007
+hospitalizados,Casos de dengue (210) con paciente hospitalizado (pac_hos = 1) en la semana.,4.4,2007
+hospitalizados_lag1,Hospitalizados de la semana anterior.,4.4,2007
+prop_hospitalizados,Hospitalizados / casos (vacío si no hubo casos).,12.5,2007
+prop_hospitalizados_lag1,Proporción de la semana anterior.,12.5,2007
+casos_dengue_grave,Casos de dengue grave (evento 220) en la semana. Antes de 2010 la clasificación era distinta (dengue hemorrágico): no comparar directamente.,4.4,2007
+casos_dengue_grave_lag1,Dengue grave de la semana anterior.,4.4,2007
+municipios_con_casos,Número de municipios de la entidad con al menos un caso en la semana.,4.4,2007
+municipios_con_casos_lag1,Municipios con casos la semana anterior.,4.4,2007
+municipios_con_casos_media_4,Promedio de municipios con casos de t-3 a t.,4.7,2007
+fuente_nuevas,Origen de las variables nuevas.,0.0,2007
