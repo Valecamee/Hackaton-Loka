@@ -1,0 +1,16 @@
+Wrapper adelante con logistica (evaluado en validación 2024, PR-AUC)
+Mejor: 20 características, PR-AUC=0.919
+Propuesta (la más pequeña a <= 0.01 del mejor): 11 características, PR-AUC=0.913
+Referencias: todas las candidatas PR-AUC=0.871; azar (proporción de alertas)=0.329
+
+cambio_casos_t
+oni_trimestre_hace_2m
+nasa_qt_lag8
+umbral_p90_8sem
+casos_lag1
+log_poblacion
+casos_desv_4
+casos_lag52
+cos_semana
+nasa_temp_media_5a8
+elevacion_cabecera_m
