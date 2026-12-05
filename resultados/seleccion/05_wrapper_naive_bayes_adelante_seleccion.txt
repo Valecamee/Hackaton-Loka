@@ -1,0 +1,22 @@
+Wrapper adelante con naive_bayes (evaluado en validación 2024, PR-AUC)
+Mejor: 18 características, PR-AUC=0.698
+Propuesta (la más pequeña a <= 0.01 del mejor): 17 características, PR-AUC=0.698
+Referencias: todas las candidatas PR-AUC=0.479; azar (proporción de alertas)=0.329
+
+oni_trimestre_hace_2m
+nasa_qt_lag8
+nasa_lluvia_media_5a8
+incidencia_media_4
+nasa_lluvia_lag8
+nasa_lluvia_lag1
+nasa_lluvia_lag4
+irca_anio_anterior
+nasa_lluvia_media_1a4
+cos_semana
+camas_por_100k
+es_distrito
+latitud
+umbral_p90_8sem
+casos_desv_4
+incidencia_t_100k
+log_poblacion
