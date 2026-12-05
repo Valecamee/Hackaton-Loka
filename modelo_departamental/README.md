@@ -18,7 +18,7 @@ En Google Colab:
 1. Suba `historico/dengue_gold_ml_historico_2007_2026.csv`, `modelo_historico/06_modelo_historico.ipynb` y `capas_y_tablero/07_capas_biologicas_y_tablero.ipynb`.
 2. Ejecute todo el 06 (entre 20 y 40 minutos) y después todo el 07 (entre 5 y 15 minutos), en la misma sesión.
 
-En un computador: `pip install -r requirements.txt` y ejecute los notebooks desde sus carpetas. Las rutas se encuentran solas. Si quiere cambiarlas, copie `.env.example` como `.env`.
+En un computador: `pip install -r requirements.txt` y ejecute los notebooks desde sus carpetas. Las rutas se encuentran solas. Si quiere cambiarlas, use las variables de entorno `DENGUE_DATOS` (archivo de datos) y `DENGUE_SALIDA` (carpeta de resultados).
 
 ## Diseño de la evaluación
 
